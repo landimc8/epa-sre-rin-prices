@@ -1,9 +1,6 @@
 # Do EPA policy news, including small-refinery exemption decisions, move RIN prices?
 
-ADA 2026 individual project, HEC Lausanne. Author: Zildete Landim Crausaz. Weekly D4 and D6 RIN prices (July 2010 to September 2026, 847 weeks) are
-explained with diesel, soybean oil, trading volume and policy events: small-refinery exemption (SRE) decisions, hand-dated announcements and
-every EPA Renewable Fuel Standard document in the Federal Register. A regression and a classifier of large-move weeks test whether policy news
-adds anything beyond market conditions. Daily stock returns around the hand-dated events are a second, smaller dataset.
+ADA 2026 individual project, HEC Lausanne. Author: Zildete Landim Crausaz. Weekly D4 and D6 RIN prices (July 2010 to September 2026, 847 weeks) are explained with diesel, soybean oil, trading volume and policy events: small-refinery exemption (SRE) decisions, hand-dated announcements and every EPA Renewable Fuel Standard document in the Federal Register. A regression and a classifier of large-move weeks test whether policy news adds anything beyond market conditions. Daily stock returns around the hand-dated events are a second, smaller dataset.
 
 ## Recording
 
@@ -11,9 +8,7 @@ Video walkthrough (about 15 minutes): [PASTE LINK HERE]
 
 ## How to run
 
-Install the packages with `pip install -r requirements.txt`. Nothing beyond a normal laptop is needed, except internet access for steps 0 and 1 (downloads). Run on a MacBook (macOS); steps 2 to 7 take about one minute. Tested on Python 3.12.3 and
-Python 3.14.6 with the pinned versions in `requirements.txt` (`pip install -r requirements.txt`); both give identical tables.
-From the `code/` folder, in this order:
+Install the packages with `pip install -r requirements.txt`. Nothing beyond a normal laptop is needed, except internet access for steps 0 and 1 (downloads). Run on a MacBook (macOS); steps 2 to 7 take about one minute. Tested on Python 3.14 (macOS) with the pinned versions in `requirements.txt`. From the `code/` folder, in this order:
 
 | step | script | what it does | needs internet |
 |---|---|---|---|
@@ -27,8 +22,7 @@ From the `code/` folder, in this order:
 | 7 | `07_figures.py` | the nine figures in `figures/` | no |
 
 `features.py` holds the feature construction shared by 4 to 7, and `helpers.py` the loaders. Steps 2 to 7 need only the files in `data/raw/`
-(after step 1 has created the three Yahoo files) and rebuild every table and figure in about a minute. A fresh-copy test reproduced every table
-identically, and the run on Python 3.14.6 reproduced every table identically to the run on 3.12.3.
+(after step 1 has created the three Yahoo files) and rebuild every table and figure in about a minute. Results were regenerated on a MacBook with Python 3.14. Logistic regression, decision tree, regressions and stock tests reproduce exactly; random forest and gradient boosting can differ in the third decimal.
 `00_proposal_conversation.ipynb` is the first look used for the proposal conversation; its numbers are superseded by `tables/`.
 
 ## Folders
@@ -63,7 +57,7 @@ identically, and the run on Python 3.14.6 reproduced every table identically to 
 | `rin_volumes.csv` | same EPA dashboard, "RIN Transaction Volumes" | Export Table, no filters; converted to CSV | 21 Oct 2026 |
 | `diesel.xls` | EIA, weekly New York Harbor ultra-low-sulfur diesel spot price, $/gal (series EER_EPD2DXL0_PF4_Y35NY_DPG), dated by Friday | "Download Series History" | 1 Oct 2026 |
 | `soy_oil_daily.csv`, `market_daily.csv`, `stocks_daily.csv` | Yahoo Finance (front-month soybean oil futures ZL=F, S&P 500, 18 refiner and biofuel stocks) | created by `01_get_data.py`; **not stored in the repository** | 22 Oct 2026 (last run) |
-| `sre_decisions.csv` | EPA decision pages for each SRE batch | typed by hand, one row per batch, source link in each row | 21 Oct 2026 |
+| `sre_decisions.csv` | EPA decision pages for each SRE batch | typed by hand, one row per batch, source link in each row | 5 Dec 2026 |
 | `other_rfs_events.csv` | EPA, IRS, court opinions, law-firm and trade-press summaries | collected by hand, one source link per row | October 2026 |
 | `fr_rfs_documents.csv` | Federal Register API (EPA documents on the RFS, 2010 to today) | `fetch_fr_rfs_events.py` | 25 Oct 2026 |
 
@@ -113,7 +107,7 @@ create them; steps 2 to 7 depend on them.
   up the whole rising-price period since August 2025, not the effect of the decisions. Figure 8(a) shows the week-0 change that the test uses.
 * **Classifier** (`classification_*.csv`, `fig5_classifier_auc_market_vs_policy`, `fig6_roc_curves_fixed_split`, `fig9_random_forest_feature_importance`). Market features alone give a test AUC of 0.77 to 0.88 across the four models (fixed split);
   adding policy features gives 0.79 to 0.88. AUC gain from policy features, fixed split: Logistic regression +0.001 [-0.015, +0.016]; Decision tree +0.016 [+0.003, +0.042]; Random forest -0.005 [-0.033, +0.025]; Gradient boosting -0.027 [-0.055, -0.006].
-  Rolling origin (664 test weeks, 47 large moves): Logistic regression -0.025 [-0.062, -0.001]; Decision tree +0.017 [-0.028, +0.065]; Random forest -0.056 [-0.098, -0.024]; Gradient boosting -0.043 [-0.081, -0.005].
+  Rolling origin (664 test weeks, 47 large moves): Logistic regression -0.025 [-0.062, -0.001]; Decision tree +0.017 [-0.028, +0.065]; Random forest -0.057 [-0.099, -0.024]; Gradient boosting -0.045 [-0.082, -0.008].
   Policy features do not help out of sample; in the rolling test they lower the AUC for logistic regression, the forest and boosting. In the fixed split only the decision tree (+) and boosting (-) have intervals that exclude zero, in opposite directions.
   These models describe which weeks look like large-move weeks given what diesel, soybean oil and trading did the same week; they are not a forecast.
 * **Stock study** (`stock_*.csv`, `fig7_stock_reaction_by_event_group`, `fig8_grant_rate_vs_price_and_stock_reaction`). 17 events. SRE decisions: mean two-day reaction +1.1% (7 events, p = 0.41).
