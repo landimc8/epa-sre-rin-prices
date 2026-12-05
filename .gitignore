@@ -1,0 +1,11 @@
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/
+.DS_Store
+.vscode/
+
+# Yahoo Finance data: not redistributable, created by code/01_get_data.py
+data/raw/soy_oil_daily.csv
+data/raw/market_daily.csv
+data/raw/stocks_daily.csv

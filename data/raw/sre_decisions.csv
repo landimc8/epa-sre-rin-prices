@@ -1,0 +1,8 @@
+batch,announcement_date,full,partial,denied,ineligible,era,source
+denial_apr2022,2022-04-07,0,0,36,0,denial,https://www.epa.gov/node/201739 (April 2022 Denial)
+denial_jun2022,2022-06-03,0,0,69,0,denial,https://www.epa.gov/node/201739 (June 2022 Denial)
+denial_jul2023,2023-07-14,0,0,26,0,denial,https://www.epa.gov/node/282989
+lenient_aug2025,2025-08-22,63,77,28,7,lenient,https://www.epa.gov/system/files/documents/2025-08/420r25010.pdf
+lenient_nov2025,2025-11-07,2,12,2,0,lenient,https://www.epa.gov/system/files/documents/2025-11/420r25013.pdf
+lenient_aug2026a,2026-08-03,1,2,0,3,lenient,https://www.epa.gov/renewable-fuel-standard/august-3-2026-decisions-petitions-rfs-small-refinery-exemptions
+lenient_aug2026b,2026-08-31,18,11,3,2,lenient,https://www.epa.gov/renewable-fuel-standard/august-31-2026-decisions-petitions-rfs-small-refinery-exemptions

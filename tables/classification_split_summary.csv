@@ -1,0 +1,10 @@
+item,value
+"weeks used (after 2011, all features available)",820
+training weeks,574
+test weeks,246
+"cut-off for a large move (abs log change, training weeks)",0.1549
+"large-move weeks, training",58
+"large-move weeks, test",19
+"share of large-move weeks, test",0.077
+training ends,2022-01-03
+test starts,2022-01-10
