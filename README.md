@@ -146,7 +146,7 @@ Two decisions taken after the spot-check:
 
 ## Paper source
 
-`paper/` holds the LaTeX source (`main.tex`, `references.bib`), the figures it uses and the compiled report `main.pdf`.
+`paper.pdf` is the report. `paper/main.tex` is its LaTeX source; it is compiled with the SIAM template (`siamart171218.cls`) in Overleaf, and the class file is not included here because SIAM's licence does not allow redistributing it alone. The figures are read from `figures/`.
 
 ## Tools
 
