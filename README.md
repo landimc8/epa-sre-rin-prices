@@ -22,7 +22,7 @@ Install the packages with `pip install -r requirements.txt`. Nothing beyond a no
 | 7 | `07_figures.py` | the nine figures in `figures/` | no |
 
 `features.py` holds the feature construction shared by 4 to 7, and `helpers.py` the loaders. Steps 2 to 7 need only the files in `data/raw/`
-(after step 1 has created the three Yahoo files) and rebuild every table and figure in about a minute. Results were regenerated on a MacBook with Python 3.14.Logistic regression, decision tree and regressions reproduce exactly; the stock tests reproduce to at least six decimals (the Yahoo data are downloaded again and can move in the last digits); random forest and gradient boosting can differ in the third decimal. On the Nuvolos Linux workspace the AUCs of these two models differ by up to about 0.004 from the macOS run, and no conclusion changes. 
+(after step 1 has created the three Yahoo files) and rebuild every table and figure in about a minute. Results were regenerated on a MacBook with Python 3.14. Logistic regression, decision tree and regressions reproduce exactly; the stock tests reproduce to at least six decimals (the Yahoo data are downloaded again and can move in the last digits); random forest and gradient boosting can differ in the third decimal. On the Nuvolos Linux workspace the AUCs of these two models differ by up to about 0.004 from the macOS run, and no conclusion changes. 
 `00_proposal_conversation.ipynb` is the first look used for the proposal conversation; its numbers are superseded by `tables/`.
 
 ## Folders
@@ -91,6 +91,7 @@ create them; steps 2 to 7 depend on them.
   $0.01 to $0.03 before late 2012 and its log changes are not meaningful.
 * All regression standard errors are Newey-West (HAC, 4 lags). With 7 decision weeks the grant-rate coefficient is also tested by a
   randomisation over all 5,040 orderings of the grant rates.
+* Nothing was dropped from the raw tables: all 5,636 D4 and D6 price rows have a matching volume row, and none of the 847 weeks is missing a RIN price, a diesel value or a soybean oil value. The only weeks lost are structural: the first week has no previous week to take a change from, and the volume feature needs 26 earlier weeks, so 27 weeks drop out of the D4 models (847 - 27 = 820). Five of the 131 Federal Register documents in the model categories are dated outside the RIN weeks and are not counted in any week.
 * Soybean oil is the front-month futures price (Yahoo, ZL=F) and diesel is the New York Harbor spot price.
 * Federal Register documents are dated by publication, which can be days after the announcement. Categories come from the title (rules in
   `fetch_fr_rfs_events.py`): volumes, SRE, waiver, pathway, program rule, litigation and compliance deadline; administrative and off-topic documents are
