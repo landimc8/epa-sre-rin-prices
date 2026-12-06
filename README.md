@@ -123,7 +123,7 @@ A stratified sample of 47 of the 226 documents (6 per category, all 5 court noti
 Of the 37 sampled documents in the seven categories used by the models: 31 correct (including 2 relabelled, below), 4 correct but procedural
 (public-hearing notices, which put a "volume-rule" or "program-rule" week on the date of a hearing rather than on new information) and 2 questionable:
 a Canadian petition on the aggregate compliance approach labelled "pathway", and a general "Fuels Regulatory Streamlining" rule labelled
-"program rule". Questionable documents were left as labelled.
+"program rule". Questionable documents were left as labelled. The file is a manual review record: 47 documents read by hand, with the author's verdict for each.
 
 Two decisions taken after the spot-check:
 * **Court notices.** The abstracts of all 5 "litigation" notices were read. All five concern the RFS: Sinclair's challenge to the denial of small
