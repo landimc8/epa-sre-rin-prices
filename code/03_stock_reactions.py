@@ -9,10 +9,10 @@ Writes: data/processed/event_reactions.csv   one row per firm and event
 Only HAND-DATED announcement days are used here. The Federal Register publication date is often days or weeks
 after the announcement, which is too late for a stock-return study.
 
-Origin: drafted with Claude (Anthropic); reviewed by the author.
+Origin: drafted with Claude (Anthropic); reviewed by the author
 """
 import pandas as pd
-from helpers import PROCESSED, load_events, load_stocks, load_market, event_reactions, event_level_summary
+from code.helpers import PROCESSED, load_events, load_stocks, load_market, event_reactions, event_level_summary
 
 WINDOW = (0, 1)   # announcement day and the next trading day
 
