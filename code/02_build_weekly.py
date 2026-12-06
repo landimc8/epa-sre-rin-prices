@@ -6,7 +6,7 @@ Reads:  data/raw/ epa_rin_prices.csv, rin_volumes.csv, diesel.xls, soy_oil_daily
 Output: data/processed/weekly_panel.csv
 
 Origin: drafted with Claude (Anthropic) and revised after the TA's feedback (weekly panel from 2010, policy
-events from the Federal Register, log changes); reviewed by the author
+events from the Federal Register, log changes); reviewed by the author.
 """
 import numpy as np
 import pandas as pd

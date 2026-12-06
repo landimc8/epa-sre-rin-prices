@@ -2,7 +2,7 @@
 Stage 7: the figures for the report, written to figures/ as PNG (300 dpi). Every number comes from the tables written by scripts 04 to 06,
 or from the weekly panel, so re-running 02 to 06 and then this script rebuilds all figures.
 
-Origin: drafted with Claude (Anthropic); reviewed by the author
+Origin: drafted with Claude (Anthropic); reviewed by the author.
 """
 import numpy as np
 import pandas as pd

@@ -9,7 +9,7 @@ Writes: tables/reg_policy_size_of_moves.csv    size of the weekly move (absolute
 
 All standard errors are Newey-West (HAC, 4 lags), because weekly price changes are autocorrelated.
 
-Origin: drafted with Claude (Anthropic); reviewed by the author
+Origin: drafted with Claude (Anthropic); reviewed by the author.
 """
 import itertools
 import numpy as np

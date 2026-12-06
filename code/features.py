@@ -4,7 +4,7 @@ Feature construction shared by the analysis scripts (04 to 07).
 Reads the weekly panel written by 02_build_weekly.py and adds the policy-event flags, the "weeks since the last
 policy action" features and the lagged market controls. No data file is changed: everything is computed on the fly.
 
-Origin: drafted with Claude (Anthropic) from the first-look notebook (00_proposal_conversation.ipynb); reviewed by the author
+Origin: drafted with Claude (Anthropic) from the first-look notebook (00_proposal_conversation.ipynb); reviewed by the author.
 """
 import numpy as np
 import pandas as pd
