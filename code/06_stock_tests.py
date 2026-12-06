@@ -9,13 +9,13 @@ Writes: tables/stock_events.csv            one row per event, with its group and
         tables/stock_tests_by_group.csv    mean reaction by group of event: t-test (events-1 df) and exact sign-flip test
         tables/stock_sre_grant_rate.csv    SRE decisions only: reaction against grant rate, with a permutation p-value
 
-Origin: drafted with Claude (Anthropic); reviewed by the author.
+Origin: drafted with Claude (Anthropic); reviewed by the author
 """
 import itertools
 import numpy as np
 import pandas as pd
 from scipy import stats
-from helpers import PROCESSED, RAW, ROOT
+from code.helpers import PROCESSED, RAW, ROOT
 
 TABLES = ROOT / "tables"
 TABLES.mkdir(exist_ok=True)
