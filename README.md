@@ -49,6 +49,8 @@ Install the packages with `pip install -r requirements.txt`. Nothing beyond a no
 | `fig8_grant_rate_vs_price_and_stock_reaction` | (a) D4 change in the decision week and (b) stock reaction against the batch grant rate | `07_figures.py` from `sre_batches_descriptive.csv`, `reg_sre_randomisation.csv`, `stock_*.csv` |
 | `fig9_random_forest_feature_importance` | random forest feature importance, training period | `07_figures.py` from `classification_importance.csv` |
 
+Paper figure numbers: Fig. 1 = fig1, Fig. 2 = fig3, Fig. 3 = fig4, Fig. 4 = fig8, Fig. 5 = fig5, Fig. 6 = fig7; appendix Fig. 7 = fig2, Fig. 8 = fig6, Fig. 9 = fig9.
+
 ## Data (in `data/raw/`)
 
 | file | source | how obtained | date |
@@ -56,8 +58,8 @@ Install the packages with `pip install -r requirements.txt`. Nothing beyond a no
 | `epa_rin_prices.csv` | EPA, RIN Trades and Price Information, "RIN Price Table" | Export Table, no filters; Excel file converted to CSV | 21 Oct 2026 |
 | `rin_volumes.csv` | same EPA dashboard, "RIN Transaction Volumes" | Export Table, no filters; converted to CSV | 21 Oct 2026 |
 | `diesel.xls` | EIA, weekly New York Harbor ultra-low-sulfur diesel spot price, $/gal (series EER_EPD2DXL0_PF4_Y35NY_DPG), dated by Friday | "Download Series History" | 1 Oct 2026 |
-| `soy_oil_daily.csv`, `market_daily.csv`, `stocks_daily.csv` | Yahoo Finance (front-month soybean oil futures ZL=F, S&P 500, 18 refiner and biofuel stocks) | created by `01_get_data.py`; **not stored in the repository** | 22 Oct 2026 (last run) |
-| `sre_decisions.csv` | EPA decision pages for each SRE batch | typed by hand, one row per batch, source link in each row | 5 Dec 2026 |
+| `soy_oil_daily.csv`, `market_daily.csv`, `stocks_daily.csv` | Yahoo Finance (front-month soybean oil futures ZL=F, S&P 500, 18 refiner and biofuel stocks) | created by `01_get_data.py`; **not stored in the repository** | 5 Dec 2026 (last run) |
+| `sre_decisions.csv` | EPA decision pages for each SRE batch | typed by hand, one row per batch, source link in each row | 21 Oct 2026 |
 | `other_rfs_events.csv` | EPA, IRS, court opinions, law-firm and trade-press summaries | collected by hand, one source link per row | October 2026 |
 | `fr_rfs_documents.csv` | Federal Register API (EPA documents on the RFS, 2010 to today) | `fetch_fr_rfs_events.py` | 25 Oct 2026 |
 
@@ -104,7 +106,7 @@ create them; steps 2 to 7 depend on them.
 * **SRE decisions and the grant rate** (`reg_sre_decision_weeks.csv`, `reg_sre_randomisation.csv`, `fig8_grant_rate_vs_price_and_stock_reaction`). D4: grant-rate coefficient -0.054 (Newey-West
   p = 0.040) but randomisation p = 0.18 over the 5,040 orderings, so it is not robust with 7 decision weeks. D6: +0.033, p = 0.57
   (randomisation p = 0.78). The post-August-2025 indicator is positive for D4 (+0.022 a week, p = 0.0002) and D6 (+0.024, p = 0.013); it picks
-  up the whole rising-price period since August 2025, not the effect of the decisions. Figure 8(a) shows the week-0 change that the test uses.
+  up the whole rising-price period since August 2025, not the effect of the decisions. Panel (a) of fig8 shows the week-0 change that the test uses.
 * **Classifier** (`classification_*.csv`, `fig5_classifier_auc_market_vs_policy`, `fig6_roc_curves_fixed_split`, `fig9_random_forest_feature_importance`). Market features alone give a test AUC of 0.77 to 0.88 across the four models (fixed split);
   adding policy features gives 0.79 to 0.88. AUC gain from policy features, fixed split: Logistic regression +0.001 [-0.015, +0.016]; Decision tree +0.016 [+0.003, +0.042]; Random forest -0.005 [-0.033, +0.025]; Gradient boosting -0.027 [-0.055, -0.006].
   Rolling origin (664 test weeks, 47 large moves): Logistic regression -0.025 [-0.062, -0.001]; Decision tree +0.017 [-0.028, +0.065]; Random forest -0.057 [-0.099, -0.024]; Gradient boosting -0.045 [-0.082, -0.008].
