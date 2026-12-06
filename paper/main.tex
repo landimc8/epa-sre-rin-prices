@@ -1,0 +1,906 @@
+\documentclass[onefignum,onetabnum]{siamart171218}
+
+\usepackage{graphicx,booktabs,amsmath,amssymb}
+\graphicspath{{../figures/}{figures/}}
+% Part 1 Abstract (unnumbered in the SIAM class), 2 Introduction, 3 Question and literature, 4 Methodology, 5 Data set,
+% 6 Implementation, 7 Results, 8 Conclusion, 9 Appendix A: declaration of tools used.
+% Author name: as registered at the University; the GitHub profile name must match (Requirement 4.13).
+\newcommand{\authorname}{Zildete Landim Crausaz}
+
+\title{Do EPA Small-Refinery Exemption Decisions Move RIN Prices?\\
+Evidence from Weekly Credit Prices, Policy News and Refiner Stock Returns\thanks{Submitted to the editors 19 December 2026.}}
+\author{\authorname\thanks{HEC Lausanne, University of Lausanne. Advanced Data Analytics, Autumn 2026. Individual project.}}
+\headers{Do SRE decisions move RIN prices?}{\authorname}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Renewable Fuel Standard requires refiners to hold credits known as Renewable Identification Numbers, while the Environmental Protection Agency may exempt small refineries from part of this requirement.
+This study investigates whether exemption decisions and other announcements related to the standard influence weekly prices of D4 and D6 credits, as well as the stock returns of refiners and biofuel producers.
+A panel of 847 weeks from July 2010 to September 2026 includes credit prices, diesel and soybean oil prices, trading volume, 226 Federal Register documents, and 17 dated announcements.
+Weeks with policy news do not show larger D4 price movements, with $p$-values between 0.61 and 0.84 for the four policy flags.
+While the grant rate of the seven decision batches appears related to the D4 reaction in regression analysis, a randomization test accounting for the limited number of decision weeks yields a $p$-value of 0.18, indicating that the relationship is not statistically significant.
+Incorporating policy features alongside market features does not reliably improve the out-of-sample area under the receiver operating characteristic curve (AUC) for four classifiers of large weekly moves; under a rolling origin, it reduces the AUC for three classifiers.
+Group-level stock reactions surrounding the 17 events are not statistically different from zero, and the pooled mean of $+$2.0\% is considered exploratory.
+Overall, the findings represent a null result obtained with limited statistical power.
+\end{abstract}
+
+\begin{keywords}
+Renewable Fuel Standard, RIN prices, small refinery exemptions, event study, classification
+\end{keywords}
+
+\begin{AMS}
+62P20, 91B84, 62H30
+\end{AMS}
+
+\section{Introduction}\label{sec:intro}
+
+The Renewable Fuel Standard (RFS) requires refiners to blend increasing volumes of renewable fuel into the fuels they sell.
+Each gallon-equivalent of renewable fuel generates a credit called a Renewable Identification Number (RIN), and refiners that do not blend enough must buy RINs from parties that hold surplus RINs.
+The RIN price, then, reflects the cost to the refining industry of the mandate \cite{lade2018shocks,knittel2017}.
+The paper examines the D4 RIN (credit for biomass-based diesel) and compares it to the D6 RIN (credit for conventional ethanol).
+Under the Clean Air Act, a refinery with an average crude throughput of up to 75{,}000 barrels per day may petition the Environmental Protection Agency (EPA) for an exemption from its blending obligation on grounds of disproportionate economic hardship \cite{cleanairact}.
+A granted exemption is a small-refinery exemption (SRE), and it lowers the number of RINs that the refinery must buy.
+If the EPA does not shift the exempted volume to other refiners, total demand for RINs falls, and the price should fall with it, so decisions on these petitions are a plausible source of news for the RIN market.
+
+The decisions have proceeded along two distinct trajectories.
+Following the Supreme Court's 2021 ruling \cite{hollyfrontier2021}, the EPA reviewed 131 petitions in three batches between April 2022 and July 2023 and denied all of them.
+Beginning in August 2025, the EPA evaluated 231 petitions in four batches using a more lenient standard; 12 petitions were deemed ineligible, and Table~\ref{tab:sre} indicates that a substantial proportion of the remaining petitions were granted either fully or partially.
+These seven batches represent the relevant events for the analysis.
+However, this sample size is insufficient to support a predictive model, since a model trained on only seven cases cannot be validated on held-out cases.
+Accordingly, the research design retains the original question (do EPA small-refinery exemption decisions and other RFS policy announcements, including those about the 45Z clean fuel production credit, move D4 and D6 RIN prices and the returns of refiner and biofuel stocks?) but modifies the predicted outcome.
+
+The primary outcome is a large weekly movement in the D4 price, defined as an absolute weekly log change in the top decile of training weeks, resulting in 77 large-move weeks, approximately eleven times the number of SRE batches.
+Policy news is represented by 131 Federal Register documents across seven categories and 17 hand-dated announcements, including the seven SRE batches.
+A second, smaller data set records the daily returns of 18 refiner and biofuel stocks around these announcements.
+The weekly credit prices and the daily stock returns together reveal no reliable evidence that policy news affected the size of weekly D4 price changes or improved the classification of large D4 moves once market conditions are known, and the average stock reactions of the event groups are not significantly different from zero.
+While the observed association between the grant rate and the D4 reaction is nominally significant in the weekly regression, it does not persist under a randomization test that accounts for the limited number of decision weeks.
+This paper advances the literature on the impact of regulatory announcements on RIN prices by evaluating policy news relative to a market-only benchmark and explicitly addressing the data's limited statistical power, to prevent misinterpretation of null results as evidence of no effect.
+Additionally, all tables are generated from raw public files using code that runs in about one minute, which allows the reported results to be reproduced.
+
+The paper is organized as follows.
+The research question and the literature are in Section~\ref{sec:question}, the methods are in Section~\ref{sec:method}, and the data are in Section~\ref{sec:data}.
+The code is in Section~\ref{sec:impl}, the results are in Section~\ref{sec:results}, and the conclusion follows in Section~\ref{sec:conclusion}.
+
+\section{The Research Question and the Relevant Literature}\label{sec:question}
+
+\subsection{The question and what would count as an answer}
+This paper examines whether EPA decisions on SREs and general policy announcements about the RFS affect RIN prices and the stock returns of refiners and biofuel companies.
+The four parts of that question are examined, and Table~\ref{tab:answer} sets out the criteria for a yes or a no for each part.
+A yes means there is clear evidence at the 5\% level or a 95\% interval that does not include zero.
+A no means the effect cannot be distinguished from zero (which is not the same as saying there is no effect).
+Because decision dates are scarce, with only seven SRE batches, an absent effect might be due to low power as opposed to a true zero, and stating the criteria in advance lets readers evaluate which interpretation is more likely.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Parts of the question and what counts as an answer, in either direction}\label{tab:answer}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{@{}p{1.9cm}p{4.0cm}p{3.3cm}p{3.0cm}@{}}
+\toprule
+Part & Question & ``Yes'' if & ``No'' if \\
+\midrule
+Size of moves & Do weeks with policy news show larger absolute D4 or D6 changes? & a policy flag is significant at 5\% & no flag is significant \\
+Grant rate & Does the D4 change in a decision week track the batch grant rate? & the randomization $p$-value is below 5\% & it is not \\
+Classifier & Do policy features raise the out-of-sample AUC? & the interval of the gain lies above zero in both designs & the interval includes zero or lies below it \\
+Stocks & Is the two-day market-adjusted return of refiner and biofuel stocks different from zero? & the test for an event group is significant at 5\% & it is not \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+\subsection{Event-study literature}
+Financial economists have long used stock prices to assess the impact of regulation on firms.
+Schwert~\cite{schwert1981} demonstrates that changes in market value surrounding regulatory news can be used to estimate the economic effects of regulation.
+The standard methodology is the event study, which compares a firm's returns around an announcement to the expected returns on a typical day.
+MacKinlay~\cite{mackinlay1997} examines essential methodological decisions such as selecting a model for normal returns, determining estimation and event-window lengths, and choosing appropriate tests for abnormal returns in event studies.
+Among these models, the market model isolates the portion of a stock's return explained by market movements, and its precision advantage over a constant-mean benchmark increases with the proportion of variance attributable to the market.
+Brown and Warner~\cite{brownwarner1985} assess the performance of these methods on daily data by drawing 250 random samples of 50 securities with artificial event dates.
+Their results indicate that the fat tails and skewness of daily returns have minimal impact on standard tests, the market-adjusted return performs comparably to the market model, and both approaches outperform the mean-adjusted return.
+However, the study also cautions that tests ignoring the correlation among stocks reacting on the same date are misspecified when event dates cluster, and increased variance on the event day leads time-series variance estimates to reject too frequently.
+These findings guide the methodological approach of this study.
+Because market-adjusted returns perform similarly to the market model, each stock's return is calculated as the difference between its return and the S\&P 500 return.
+This approach eliminates the need for an estimation window for each event.
+Since stocks responding to the same announcement are correlated, the returns of the 18 stocks are averaged to yield a single reaction per event, so that a common announcement date does not inflate statistical evidence.
+To account for potential increases in volatility on the event day, the analysis uses the dispersion of these averaged reactions across events.
+If investors have already anticipated a decision, it conveys no new information and should not elicit a market reaction \cite{fama1970}, so a null result is consistent with a market that has already incorporated the decision into prices.
+
+\subsection{RIN and RFS market literature}
+While the economics of the RFS has been extensively studied, research specifically addressing exemptions is more limited.
+Lade, Lin Lawell, and Smith~\cite{lade2018} review the EPA's approach to projecting compliance costs under the RFS and recommend that rulemaking account for uncertainty, span multiple years, and link waiver authority to compliance costs.
+In a subsequent study, the same authors analyze three 2013 policy shocks that reduced expected future mandates, estimating that the largest shock decreased the value of the fuel industry's 2013 compliance obligation by \$7 billion~\cite{lade2018shocks}.
+Knittel, Meiselman, and Stock~\cite{knittel2017} investigate the extent to which RIN prices are incorporated into wholesale and retail fuel prices, specifically whether refiners can recover RIN costs.
+Turning to exemptions directly, Irwin~\cite{irwin2018} reports that retroactive exemptions for 2016 and 2017 increased RIN supplies, resulting in a decrease in the D6 price from approximately \$0.90 in November 2017 to approximately \$0.20 in September 2018.
+Although the article attributes this decline to the exemptions, it does not formally test this hypothesis.
+Irwin's data provide limited evidence of a reduction in the ethanol blend rate.
+
+The study by Wardle and Akhundjanov~\cite{wardle2020} investigates how RIN prices affect the stock prices of 12 companies with substantial refining capacity, grouped by market capitalization into large, medium, and small.
+The authors treat two EPA announcements in 2015 as events.
+The proposed rule, issued on May 29, lowered the expected mandates and reduced the price of the D6 RIN from \$0.69 the week before the announcement to \$0.3775 the week after.
+On the other hand, the final rule on November 30 raised the mandates again.
+No group showed a significant stock price reaction to the proposed rule.
+The final rule, in contrast, was followed four to five days later by a negative response among the large firms with integrated downstream operations, and small and medium firms showed no measurable change.
+Vector autoregression analyses pairing each stock with each RIN price revealed a similar negative pattern for large firms, most pronounced for the D5 RIN.
+The authors characterize this effect as statistically significant but economically small, with no identified causal channel.
+
+\subsection{What this paper adds}
+Previous research has mostly focused on rule changes and fluctuations in RIN prices.
+However, this study investigates exemption decisions and a broader spectrum of policy news.
+To effectively demonstrate a policy effect, the analysis must provide predictive information beyond a market-only benchmark and use validation designs that prevent look-ahead bias.
+In addition, the study links weekly credit prices to daily stock returns.
+According to a limited review of the literature, no prior research has evaluated exemption decisions using this approach.
+
+\section{The Methodology Applied}\label{sec:method}
+
+\subsection{Design in three layers}
+The research design comprises three analytical layers, each addressing the research question at a distinct scale.
+The first layer utilizes weekly regressions to evaluate whether policy flags influence the magnitude or direction of weekly price movements.
+The second layer categorizes weeks with large price movements to determine whether policy features provide additional out-of-sample information beyond market features.
+The third layer implements an event study of daily stock returns surrounding hand-dated announcements, providing an alternative perspective on the same news.
+
+\subsection{Target and validation}
+Let $P_t$ denote the volume-weighted D4 price for week $t$, and define $\Delta p_t=\log P_t-\log P_{t-1}$.
+A week is classified as a large move, $y_t=1$, if $|\Delta p_t|$ is at or above the 90th percentile of $|\Delta p|$ values observed during the training weeks.
+Establishing the cut-off solely based on the training weeks prevents the test period from influencing the target definition.
+In the fixed split, the oldest 70\% of the 820 modeling weeks constitute the training sample, while the newest 30\% form the test sample, resulting in a cut-off of 0.1549 in log terms, or approximately 17\%.
+In the rolling-origin approach, models are trained on all weeks preceding each calendar year from 2014 to 2026 and tested on that year, with the cut-off recalculated for each year.
+
+\subsection{Weekly regressions}
+Two families of regressions are estimated using ordinary least squares with Newey--West standard errors and four lags \cite{neweywest1987}, applied to D4 and, from 2013 onward, to D6.
+The first regression models the magnitude of the price movement, $|\Delta p_t|$, using four policy flags and year effects.
+The first two flags indicate weeks with a Federal Register volume document and a pathway document.
+The third indicates weeks with any other policy news: any other Federal Register document (including program rules, SRE, waivers, litigation, or compliance deadlines), an SRE decision, or a hand-dated announcement.
+The fourth indicates the week following any of these events.
+Control variables include the absolute weekly changes in diesel and soybean oil prices, the previous absolute price movement, lagged relative trading volume, and an indicator for the first four weeks of the year, corresponding to the RIN vintage change.
+
+The second regression family models the signed change $\Delta p_t$ using indicators for the decision week and the subsequent week, the grant rate of the batch (set to zero outside decision weeks), and an indicator for the period after August 2025.
+Control variables include the signed weekly changes in diesel and soybean oil prices, the logarithm of the lagged price, lagged relative trading volume, and the New Year indicator.
+The grant rate for a batch is calculated as $(\text{full}+\tfrac12\,\text{partial})/(\text{full}+\text{partial}+\text{denied})$, excluding ineligible petitions.
+Since only seven weeks have a grant rate, the coefficient is further evaluated through randomization: the seven grant rates are reassigned to the seven decision weeks in all $7!=5{,}040$ possible orders, the coefficient is recalculated for each permutation with all other terms held constant, and the $p$-value is determined as the proportion of permutations with a coefficient at least as large in absolute value as the observed one \cite{good2005}.
+
+\subsection{Classification}
+Four classifiers are used to predict $y_t$: logistic regression on standardized features, a decision tree with depth three and a minimum of ten observations per leaf, a random forest comprising 300 trees with at least five observations per leaf, and gradient boosting with 150 trees, depth two, a learning rate of 0.05, and a subsample rate of 0.8 \cite{breiman2001,friedman2001}.
+All classifiers are class-balanced, either through balanced class weights or, for boosting, balanced sample weights, and all utilize seed 0.
+Each model is trained twice: once using only market features and once using both market and policy features.
+
+The market feature set includes the absolute changes in diesel and soybean oil prices, the logarithm of the lagged D4 price, lagged relative trading volume, the previous week's absolute price movement, and the New Year indicator.
+The policy feature set augments this with three event flags, a flag for the previous week, and the logarithm of one plus the number of weeks since the last volume, pathway, or any policy document, with the count capped at 26 weeks.
+The primary evaluation metric is the AUC, the area under the receiver operating characteristic (ROC) curve, which ranks large-move weeks against ordinary weeks without fixing a classification threshold.
+Two supplementary metrics are reported: average precision summarizes the trade-off between precision and recall and is informative when large moves are rare, whereas balanced accuracy averages the shares of large and of ordinary weeks that are classified correctly from the model's class predictions.
+All three metrics are calculated using weeks excluded from model training, identified by two validation designs: the fixed split, which withholds the most recent data, and the rolling origin, which repeats the analysis annually \cite{tashman2000}.
+Due to the similarity between neighboring weeks, uncertainty is quantified using a moving-block bootstrap of the test predictions, with blocks of eight weeks, 1{,}000 draws, and seed 0 \cite{kunsch1989}.
+Resampling entire blocks preserves the temporal structure of adjacent weeks.
+These same bootstrap draws are used to estimate the improvement from policy features, defined as the paired difference between the two AUC values within each bootstrap sample.
+
+\subsection{Stock reactions}
+The stock's reaction to an event is calculated as the sum of its daily log returns on day 0 and day 1, less the sum of the daily log returns of the S\&P~500 for the same period.
+Day 0 denotes the first trading day on or after the announcement.
+Each of the 18 stocks has a reaction for each of the 17 events, resulting in 306 firm-event observations.
+Because the reactions of the 18 stocks to the same announcement are not independent, each event is summarized by the average reaction across stocks, and statistical tests are conducted on 17 events rather than 306 observations.
+Each group mean is tested against zero using a $t$-test with degrees of freedom equal to the number of events minus one, and an exact sign-flip test that considers all possible combinations of signs.
+The association between the SRE grant rate and the stock reaction is evaluated by permuting the grant rates across the seven batches.
+
+\section{The Data Set: Its Source, and How It Was Cleaned}\label{sec:data}
+
+\subsection{Sources}
+Table~\ref{tab:sources} presents each data set along with its source and date of acquisition.
+Documents of the EPA, the Energy Information Administration (EIA), the Federal Register, the Internal Revenue Service (IRS), and the courts are public records of the United States and may be redistributed.
+Trade-press sources for certain announcements are referenced by hyperlink only.
+Yahoo Finance data are obtained using the open-source \texttt{yfinance} package, which specifies that the data are intended for personal and research purposes, with usage rights governed by Yahoo's terms.
+As redistribution rights are not granted, the three Yahoo files are included in \texttt{.gitignore} and generated locally by the script \texttt{01\_get\_data.py}.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Data sources}\label{tab:sources}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{@{}p{2.6cm}p{4.6cm}p{4.0cm}p{1.9cm}@{}}
+\toprule
+Series & Source & Obtained & Date \\
+\midrule
+RIN prices and volumes & EPA RIN trades and price information, export tables \cite{epa_rin} & download, no filters & 21 Oct 2026 \\
+Diesel & EIA New York Harbor ultra-low-sulfur diesel spot, weekly \cite{eia_diesel} & series download & 1 Oct 2026 \\
+Soybean oil, S\&P 500, 18 stocks & Yahoo Finance via \texttt{yfinance} \cite{yfinance} & script \texttt{01\_get\_data.py} & 5 Dec 2026 \\
+SRE decisions & EPA decision pages \cite{epa_sre} & typed by hand, link per row & 21 Oct 2026 \\
+Other announcements & EPA, IRS, courts, trade press \cite{irs45z} & collected by hand, link per row & Oct 2026 \\
+Federal Register documents & Federal Register API, 226 EPA documents on the RFS \cite{fedreg} & \texttt{fetch\_fr\_rfs\_events.py} & 25 Oct 2026 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+\subsection{Cleaning and construction}
+EPA export data provide prices and volumes by transfer week, RIN year, and quality assurance plan type.
+The weekly price represents the average across vintages and plan types, weighted by the volume of separated RINs traded.
+This approach mitigates anomalous price prints associated with current-vintage prices in early January.
+EPA designates weeks by their Monday, resulting in a panel spanning from 5 July 2010 to 21 September 2026, comprising 847 weeks.
+During this period, the D4 price ranges from \$0.39 to \$2.24, with a mean of \$0.96.
+Diesel prices are based on the weekly New York Harbor ultra-low-sulfur spot price as of Friday, while soybean oil prices reflect the front-month futures contract.
+Both series are aligned to each week using the last available observation on or before that Friday, and all price changes are calculated as logarithmic differences.
+
+Policy news is incorporated in two forms.
+The first source is the Federal Register, which provides 226 EPA documents related to the RFS since 2010, each dated by publication and categorized according to rules applied to the title.
+Of these, 131 documents fall within the seven categories used by the models: volumes, pathways, program rules, SRE decisions, waivers, litigation, and compliance deadlines.
+Administrative and off-topic documents are excluded.
+A stratified sample of 47 documents was manually reviewed.
+Of the 37 sampled documents in the seven categories, 31 were correct, including two that were relabeled after review; four were correct but procedural hearing notices; and two were questionable and kept their original labels.
+The second source consists of a manually dated list that includes seven SRE batches and ten additional announcements: two court rulings, a compliance-deadline extension, two RFS volume proposals, one final rule, and four actions related to the 45Z clean fuel production credit.
+All manually dated announcements occur between 2020 and 2026; therefore, the stock study does not consider earlier years.
+
+Stock reactions are analyzed using 18 listed securities selected to represent refiners required to purchase RINs, as well as producers and traders of renewable fuel, as detailed in Table~\ref{tab:firms}.
+Firms that have been delisted and are not available on Yahoo are excluded from the analysis.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Securities in the stock study}\label{tab:firms}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{@{}p{2.6cm}p{7.2cm}p{2.7cm}@{}}
+\toprule
+Group & Companies and tickers & Role \\
+\midrule
+Refiners & PBF Energy PBF, Delek US DK, CVR Energy CVI, Par Pacific PARR, Calumet CLMT, HF Sinclair DINO, Valero VLO, Marathon Petroleum MPC, Phillips 66 PSX & obligated parties \\
+Biofuel producers and traders & Darling Ingredients DAR, Green Plains GPRE, REX American Resources REX, Gevo GEVO, Alto Ingredients ALTO, FutureFuel FF, Aemetis AMTX, Archer-Daniels-Midland ADM, Bunge BG & credit generators and feedstock traders \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\textwidth}{\scriptsize The groups are labels for reading the list. Every test uses the average over all 18 stocks. A ticker without data on Yahoo is left out.}
+\end{table}
+
+
+\subsection{Sample sizes and coverage}
+The weekly panel consists of 847 weeks, of which the D4 models use 820 weeks beginning on 10 January 2011, because the lagged controls need data from earlier weeks.
+The fixed split assigns 574 weeks, including 58 large moves, to the training set up to 3 January 2022, and 246 weeks, with 19 large moves, to the testing set from 10 January 2022.
+Table~\ref{tab:a1} in Appendix~\ref{app:figs} provides further details on this allocation.
+The D6 regression uses 716 weeks of data.
+The D6 credit traded at only a few cents until late 2012.
+At such low prices, a one-cent change represents a substantial logarithmic movement.
+Therefore, D6 changes before 2013 provide limited information about market dynamics.
+Figure~\ref{fig:prices} illustrates this pattern, as the D6 line remains near zero until 2013.
+The rolling-origin test comprises 664 weeks from 2014 onward, with 47 weeks classified as large moves.
+The stock study is considerably smaller, comprising the 17 events listed in Table~\ref{tab:a3} in Appendix~\ref{app:figs} and 18 stocks per event, resulting in 306 firm-event observations.
+Table~\ref{tab:events} categorizes these events by group.
+Large moves are distributed unevenly over time.
+No large moves occur in 2016, 2017, 2020, 2022, or 2023, whereas 15 of the 19 large moves in the test sample occur in 2024, as depicted in Figure~\ref{fig:years}.
+Consequently, a single test period is heavily influenced by one year, which motivates using the rolling origin as an additional robustness check.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{fig1_rin_prices_with_policy_events.png}
+\caption{Weekly D4 and D6 RIN prices, July 2010 to September 2026, with the seven SRE decision batches (red) and the ten hand-dated policy announcements (gray). The D6 line shows two isolated spikes, in late December 2010 and February 2012, which are present in the weekly series built from the EPA export and were left unchanged.}\label{fig:prices}
+\end{figure}
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{fig3_large_d4_move_weeks_by_year.png}
+\caption{Number of large-move weeks (absolute weekly D4 change above 17\%, cut-off set on the training weeks) by year. Blue: training period; orange: test period. The bars count weeks from July 2010, while the models start on 10 January 2011, so four of the 81 large-move weeks (three in 2010, one in early January 2011) are not among the 58 training positives.}\label{fig:years}
+\end{figure}
+
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Hand-dated events by group and the share of event weeks that are large-move weeks}\label{tab:events}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Group & Events & Event weeks & Large-move weeks & Hit rate \\
+\midrule
+SRE decisions & 7 & 7 & 0 & 0\% \\
+RFS volume actions & 3 & 3 & 0 & 0\% \\
+45Z and tax & 4 & 4 & 0 & 0\% \\
+Court and compliance & 3 & 3 & 0 & 0\% \\
+\midrule
+Any event & 17 & 17 & 0 & 0\% \\
+No event & -- & 803 & 77 & 10\% \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\textwidth}{\scriptsize Weeks are the 820 D4 modeling weeks. No two events fall in the same week.}
+\end{table}
+
+
+\subsection{Limitations of the data}
+Weekly price data obscure intra-week fluctuations, so the daily stock data provide the only shorter horizon.
+Table~\ref{tab:sre} shows that only four of the seven batches have a positive grant rate, and the era of a batch coincides with its grant rate.
+Soybean oil is a futures price, and diesel is the New York Harbor spot price rather than a retail price.
+Federal Register documents are dated by publication, which may be several days after the initial announcement.
+The stock analysis relies exclusively on Yahoo data and excludes delisted firms.
+
+\section{The Implementation}\label{sec:impl}
+
+The project is a sequence of eight Python scripts, listed in Table~\ref{tab:repo}, and each script reads the files written by the earlier ones.
+The raw files stay untouched in \texttt{data/raw}, and every processed file, table, and figure can be rebuilt from them.
+All random elements use seed 0, which makes every run draw the same samples.
+The requirements file lists the exact version of each library, ensuring the setup across machines is consistent.
+The code was run on a MacBook with Python 3.14. Logistic regression, decision tree, regressions and stock tests reproduce exactly; random forest and gradient boosting can differ in the third decimal.
+Once the first script has created the three Yahoo files, scripts 02 to 07 rebuild every table and figure in about one minute.
+The computations rely on scikit-learn \cite{pedregosa2011}, statsmodels \cite{seabold2010}, pandas \cite{mckinney2010}, NumPy \cite{harris2020}, SciPy \cite{virtanen2020}, and Matplotlib \cite{hunter2007}.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Pipeline: each step reads the files written by the earlier steps}\label{tab:repo}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{@{}p{4.1cm}p{5.4cm}p{3.0cm}@{}}
+\toprule
+Script & What it does & Writes \\
+\midrule
+\texttt{fetch\_fr\_rfs\_events.py} & downloads and labels the Federal Register documents & \texttt{fr\_rfs\_documents.csv} \\
+\texttt{01\_get\_data.py} & downloads soybean oil, the index, and 18 stocks from Yahoo Finance & three Yahoo files, not published \\
+\texttt{02\_build\_weekly.py} & builds the weekly panel & \texttt{weekly\_panel.csv} \\
+\texttt{03\_stock\_reactions.py} & two-day market-adjusted returns around the events & \texttt{event\_reactions.csv} \\
+\texttt{04\_regression.py} & size and signed regressions, randomization test & regression tables \\
+\texttt{05\_classification.py} & four models, two validation designs, bootstrap & classifier tables \\
+\texttt{06\_stock\_tests.py} & group tests and grant-rate permutation test & stock tables \\
+\texttt{07\_figures.py} & draws the figures from the tables & \texttt{figures/} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+\section{Results}\label{sec:results}
+
+\subsection{Descriptive evidence}
+Figure~\ref{fig:prices} in Section~\ref{sec:data} shows the two credit prices with the SRE batches and hand-dated announcements.
+Visual inspection reveals no systematic jump on the marked dates.
+Table~\ref{tab:events} supports this observation, since none of the 17 weeks with a hand-dated announcement are classified as large-move weeks, while 10\% of the other weeks are.
+
+\subsection{Weekly regressions}
+Table~\ref{tab:reg3a} indicates that none of the policy flags significantly explain the magnitude of weekly movements.
+For D4, the $p$-values for the four flags range from 0.61 to 0.84, and for D6, they range from 0.09 to 0.85.
+The lowest $p$-value belongs to pathway actions, with a coefficient of $-$0.029 and $p=0.09$.
+Figure~\ref{fig:effects} demonstrates that all confidence intervals include zero.
+The absolute value of the previous week's move is the only control variable with a statistically significant effect, with coefficients of 0.28 for D4 and 0.21 for D6.
+This finding suggests that volatility clusters, whereas policy news does not contribute to it.
+The models account for 22\% of the variation in D4 move sizes and 28\% in D6.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Regression of the size of weekly moves on policy flags, Newey--West standard errors}\label{tab:reg3a}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{@{}p{5.6cm}rrr@{}}
+\toprule
+Term & Coefficient & Std.\ error & $p$ \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Panel A. Size of the weekly D4 move, absolute log change, $n=820$}}  \\
+Volume rule or notice & $-0.0031$ & 0.0108 & 0.77 \\
+Fuel pathway action & +0.0035 & 0.0126 & 0.78 \\
+Other regulation or announcement & $-0.0015$ & 0.0071 & 0.84 \\
+Any policy news, previous week & $-0.0031$ & 0.0060 & 0.61 \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Panel B. Size of the weekly D6 move, $n=716$}}  \\
+Volume rule or notice & +0.0024 & 0.0127 & 0.85 \\
+Fuel pathway action & $-0.0289$ & 0.0171 & 0.091 \\
+Other regulation or announcement & +0.0059 & 0.0103 & 0.57 \\
+Any policy news, previous week & +0.0044 & 0.0093 & 0.64 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\textwidth}{\scriptsize Both panels include year effects and controls for the absolute diesel and soybean oil changes, the previous absolute move, lagged relative volume, and a New Year indicator. Four Newey--West lags.}
+\end{table}
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{fig4_policy_event_effects_on_move_size.png}
+\caption{Effect of each policy-event flag on the size of the weekly D4 and D6 move, with 95\% Newey--West intervals.}\label{fig:effects}
+\end{figure}
+
+
+\subsection{The seven SRE batches}
+Table~\ref{tab:sre} lists the batches.
+The average D4 change in the decision week is $-$0.06\% in the three denial batches and $-$2.01\% in the four lenient batches, and single batches range widely around these means.
+In the signed weekly regression, the grant-rate coefficient for D4 is $-0.0545$ with a Newey--West $p$-value of 0.040, as reported in Table~\ref{tab:reg3b}, which would be considered significant if interpreted directly.
+Table~\ref{tab:rand} indicates that the randomization $p$-value is 0.18, as seven decision weeks do not provide sufficient data to support a conventional standard error.
+The D6 coefficient is +0.0334 with a randomization $p$-value of 0.78.
+The indicator for the period after August 2025 is positive for both credits, at +0.0224 for D4 ($p<0.001$) and +0.0235 for D6 ($p=0.013$), indicating a general increase in prices during those months rather than an effect attributable to the decisions.
+Figure~\ref{fig:grant} displays both reactions plotted against the grant rate.
+Given the limited sample size of seven data points, the figure serves a descriptive rather than inferential purpose.
+Figure~\ref{fig:a1} in Appendix~\ref{app:figs} illustrates the D4 price from four weeks before to four weeks after each decision.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{SRE decision batches, grant rates and reactions}\label{tab:sre}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Batch date & Era & Full & Partial & Denied & Grant rate & D4 week 0 & Stock, 2 days \\
+\midrule
+7 Apr 2022 & Denial & 0 & 0 & 36 & 0.00 & $-$0.2\% & $-$0.6\% \\
+3 Jun 2022 & Denial & 0 & 0 & 69 & 0.00 & $-$1.3\% & +1.0\% \\
+14 Jul 2023 & Denial & 0 & 0 & 26 & 0.00 & +1.3\% & $-$0.9\% \\
+22 Aug 2025 & Lenient & 63 & 77 & 28 & 0.60 & $-$4.0\% & +6.5\% \\
+7 Nov 2025 & Lenient & 2 & 12 & 2 & 0.50 & $-$2.8\% & +2.3\% \\
+3 Aug 2026 & Lenient & 1 & 2 & 0 & 0.67 & $-$0.1\% & $-$3.8\% \\
+31 Aug 2026 & Lenient & 18 & 11 & 3 & 0.73 & $-$1.1\% & +3.5\% \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\textwidth}{\scriptsize Grant rate = (full + half of partial) / (full + partial + denied); petitions found ineligible are excluded. D4 week 0 is the log change of the D4 price in the week of the decision. Stock is the two-day return in excess of the S\&P 500, averaged over 18 stocks.}
+\end{table}
+
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Regression of the signed weekly change on SRE decision-week terms}\label{tab:reg3b}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{@{}p{5.6cm}rrr@{}}
+\toprule
+Term & Coefficient & Std.\ error & $p$ \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{D4: signed weekly change, $n=820$}}  \\
+Decision week & +0.0056 & 0.0081 & 0.49 \\
+Week after a decision & +0.0132 & 0.0163 & 0.42 \\
+Grant rate of the batch & $-0.0545$ & 0.0266 & 0.040 \\
+After August 2025 & +0.0224 & 0.0061 & $<0.001$ \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{D6: signed weekly change, $n=716$}}  \\
+Decision week & +0.0083 & 0.0102 & 0.41 \\
+Week after a decision & $-0.0245$ & 0.0158 & 0.12 \\
+Grant rate of the batch & +0.0334 & 0.0592 & 0.57 \\
+After August 2025 & +0.0235 & 0.0094 & 0.013 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\textwidth}{\scriptsize Controls: the signed diesel and soybean oil changes, the lagged log price, lagged relative volume, and a New Year indicator. The grant rate is zero outside decision weeks. Four Newey--West lags.}
+\end{table}
+
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Grant-rate coefficient: Newey--West and randomization $p$-values}\label{tab:rand}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Series & Decision weeks & Coefficient & Newey--West $p$ & Randomization $p$ \\
+\midrule
+D4 & 7 & $-0.0545$ & 0.040 & 0.18 \\
+D6 & 7 & +0.0334 & 0.57 & 0.78 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\textwidth}{\scriptsize The randomization test reassigns the seven grant rates to the seven decision weeks in all 5{,}040 possible orders.}
+\end{table}
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{fig8_grant_rate_vs_price_and_stock_reaction.png}
+\caption{Reaction to each of the seven SRE batches against its grant rate. (a) D4 change in the decision week (week 0, the series the randomization test uses); the dashed line is a plain fit (-2.5\% per unit of grant rate), and the weekly regression with controls gives a grant-rate coefficient of -0.054 with randomization p = 0.18. (b) Two-day market-adjusted stock return averaged over 18 stocks; the dashed line is a plain fit, permutation p = 0.47. Seven batches describe the pattern and do not test it.}\label{fig:grant}
+\end{figure}
+
+
+\subsection{Classification of large moves}
+With market features alone, the fixed-split AUC lies between 0.769 and 0.878 across the four models.
+Adding policy features gives values between 0.785 and 0.879, as indicated in Table~\ref{tab:clf4a} and Figure~\ref{fig:auc}.
+Figure~\ref{fig:a2} in Appendix~\ref{app:figs} plots the ROC curves of the four models on the 246 test weeks.
+Table~\ref{tab:clf4c} gives the gain from policy features, which is close to zero for logistic regression, at +0.001, and for the random forest, at $-0.005$.
+It is positive for the decision tree, at +0.016, and negative for gradient boosting, at $-0.027$, and these two intervals exclude zero in opposite directions.
+Under the rolling-origin framework, the inclusion of policy features reduces the AUC for three of the four models: logistic regression by 0.025, random forest by 0.057, and gradient boosting by 0.045, as reported in Table~\ref{tab:clf4b}.
+The confidence intervals for these three models are entirely below zero.
+In contrast, the decision tree model shows an increase of 0.017, although its interval includes zero.
+This pattern does not follow model flexibility, because logistic regression, the least flexible of the four models, loses AUC while the shallow decision tree does not, and the tables do not identify the source of the loss.
+These models distinguish large-move weeks from ordinary weeks based on same-week changes in diesel and soybean oil prices.
+Because those same-week changes are among the inputs, the models describe which weeks look large and do not forecast a week in advance.
+
+In the random forest fitted to the training weeks, the most influential features, listed in Table~\ref{tab:a2} and Figure~\ref{fig:a3} in Appendix~\ref{app:figs}, are last week's absolute D4 move (0.23), the lagged D4 price (0.20), lagged relative volume (0.12), and the soybean oil move (0.12).
+The number of weeks since a pathway action ranks fifth (0.09), ahead of the diesel move.
+Time-since-policy variables therefore carry some weight in the fitted forest, whereas the event flags carry little.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Classifier performance on the fixed-split test weeks}\label{tab:clf4a}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Model & Features & AUC and 95\% interval & Average precision & Balanced accuracy \\
+\midrule
+Logistic regression & market only & 0.878 [0.801, 0.940] & 0.337 & 0.721 \\
+Logistic regression & market + policy & 0.879 [0.800, 0.939] & 0.336 & 0.737 \\
+Decision tree & market only & 0.769 [0.677, 0.847] & 0.208 & 0.636 \\
+Decision tree & market + policy & 0.785 [0.700, 0.866] & 0.287 & 0.673 \\
+Random forest & market only & 0.859 [0.769, 0.926] & 0.254 & 0.649 \\
+Random forest & market + policy & 0.855 [0.762, 0.919] & 0.244 & 0.509 \\
+Gradient boosting & market only & 0.852 [0.754, 0.920] & 0.293 & 0.691 \\
+Gradient boosting & market + policy & 0.825 [0.718, 0.898] & 0.229 & 0.522 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\textwidth}{\scriptsize 246 test weeks, 19 large moves; the baseline average precision is 0.077, the share of large moves. Intervals are 95\% block-bootstrap intervals.}
+\end{table}
+
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Classifier performance under the rolling origin}\label{tab:clf4b}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{@{}llc@{}}
+\toprule
+Model & Features & AUC and 95\% interval \\
+\midrule
+Logistic regression & market only & 0.790 [0.727, 0.835] \\
+Logistic regression & market + policy & 0.765 [0.696, 0.814] \\
+Decision tree & market only & 0.723 [0.633, 0.817] \\
+Decision tree & market + policy & 0.740 [0.650, 0.814] \\
+Random forest & market only & 0.789 [0.707, 0.846] \\
+Random forest & market + policy & 0.732 [0.643, 0.802] \\
+Gradient boosting & market only & 0.786 [0.713, 0.842] \\
+Gradient boosting & market + policy & 0.741 [0.657, 0.814] \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\textwidth}{\scriptsize 664 test weeks from 2014, 47 large moves, predictions pooled over years.}
+\end{table}
+
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Gain in AUC from adding policy features to market features}\label{tab:clf4c}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Design & Model & Gain in AUC & 95\% interval \\
+\midrule
+Fixed split & Logistic regression & +0.001 & [$-0.015$, +0.016] \\
+Fixed split & Decision tree & +0.016 & [+0.003, +0.042] \\
+Fixed split & Random forest & $-0.005$ & [$-0.033$, +0.025] \\
+Fixed split & Gradient boosting & $-0.027$ & [$-0.055$, $-0.006$] \\
+Rolling origin & Logistic regression & $-0.025$ & [$-0.062$, $-0.001$] \\
+Rolling origin & Decision tree & +0.017 & [$-0.028$, +0.065] \\
+Rolling origin & Random forest & $-0.057$ & [$-0.099$, $-0.024$] \\
+Rolling origin & Gradient boosting & $-0.045$ & [$-0.082$, $-0.008$] \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\textwidth}{\scriptsize Gain is the AUC with policy features minus the AUC without them, from a paired block bootstrap with blocks of eight weeks, 1{,}000 draws and seed 0.}
+\end{table}
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{fig5_classifier_auc_market_vs_policy.png}
+\caption{(a) Test AUC of four models with market features only and with policy features added; (b) AUC gain from the policy features, fixed split and rolling origin, 95\% block-bootstrap intervals.}\label{fig:auc}
+\end{figure}
+
+
+\subsection{Stock reactions}
+As shown in Table~\ref{tab:stock} and Figure~\ref{fig:stocks}, no group of events yields a statistically significant reaction.
+SRE decisions exhibit an average change of $+$1.1\% across seven events ($p=0.41$).
+The largest group means are observed for RFS volume actions at $+$5.9\% ($p=0.079$) and for 45Z and tax events at $+$3.1\% ($p=0.16$), while court and compliance events average $-$1.2\% ($p=0.086$).
+For groups with only three or four events, the minimum possible $p$-value for the exact sign-flip test is 0.25 or 0.125, respectively, rendering these groups nearly untestable.
+The pooled mean across all 17 events is $+$2.0\% ($p=0.035$); however, this combines events with differing expected signs and represents one of six tests, so it should be considered exploratory.
+Table~\ref{tab:stock5b} shows that, across the seven SRE batches, the stock reaction slope relative to the grant rate is 0.032 per unit (permutation $p$-value = 0.47).
+The mean stock reaction is $-$0.18\% in the denial era and +2.12\% in the lenient era.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Two-day market-adjusted stock reaction by event group}\label{tab:stock}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Group & Events & Mean reaction & 95\% interval & $p$, $t$-test & $p$, sign-flip \\
+\midrule
+All events & 17 & +2.02\% & [0.2\%, 3.9\%] & 0.035 & 0.035 \\
+45Z and tax & 4 & +3.09\% & [$-$2.3\%, 8.5\%] & 0.16 & 0.25 \\
+Court and compliance & 3 & $-$1.24\% & [$-$2.9\%, 0.4\%] & 0.086 & 0.25 \\
+RFS volume actions & 3 & +5.92\% & [$-$1.7\%, 13.5\%] & 0.079 & 0.25 \\
+SRE decisions & 7 & +1.13\% & [$-$2.0\%, 4.2\%] & 0.41 & 0.42 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{\textwidth}{\scriptsize Each event counts once, as the average over 18 stocks. The $t$-test uses the number of events minus one degrees of freedom. The sign-flip test is exact; with three events its smallest attainable $p$-value is 0.25.}
+\end{table}
+
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Stock reaction against the SRE grant rate across the seven batches}\label{tab:stock5b}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Events & Slope per unit grant rate & Pearson $r$ & Spearman $\rho$ & Permutation $p$ & Mean, denial era & Mean, lenient era \\
+\midrule
+7 & +0.032 & 0.329 & 0.334 & 0.47 & $-$0.18\% & +2.12\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{fig7_stock_reaction_by_event_group.png}
+\caption{Two-day market-adjusted return of 18 refiner and biofuel stocks around 17 events, grouped by kind of news; each event counted once.}\label{fig:stocks}
+\end{figure}
+
+
+\subsection{What the results do not show}
+Because there are only seven decision weeks, four of them in the lenient era, the tests have low statistical power.
+As a result, only large effects from individual decisions are likely to be detected.
+The stock study reviews announcements from 2020 onward, so its conclusions apply only to recent years of the RFS.
+Some documents serve procedural purposes, such as hearing notices, and typically provide little new information.
+If markets have already anticipated an effect, this would be reflected in prices before the decision date, resulting in no observable market reaction at the time of the decision.
+
+\section{Conclusion}\label{sec:conclusion}
+
+In this sample, neither SRE decisions nor other RFS policy news changes the size of weekly D4 or D6 moves, improves the classification of large D4 moves beyond market conditions, or moves the stocks of refiners and biofuel producers in a way that survives group-level testing.
+The apparent link between the grant rate and the D4 reaction rests on seven weeks and fails a randomization test.
+The pooled mean across all 17 events is the only nominally significant stock result, and it should be read as a hypothesis for later work.
+Because the design replaces seven cases with hundreds of weeks and uses a market-only benchmark, the null result is informative about weekly effects, even though it cannot rule out small effects or effects inside a week.
+Daily RIN prices from a commercial source, refinery-level exposure from capacity data, and the batches still to come would allow a sharper test.
+
+\appendix
+\section{Declaration of Tools Used}\label{app:tools}
+
+Table~\ref{tab:tools} lists every generative tool used and what it was used for.
+The author remains responsible for all submitted work.
+The Python libraries named in Section~\ref{sec:impl} were used as intended and are cited there.
+No code was copied from other students or from earlier years.
+EPA, EIA, Federal Register, IRS, and court data are public, and the Yahoo data are subject to the terms of Yahoo and are not published.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Tools used and what they were used for}\label{tab:tools}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{@{}p{3.2cm}p{9.0cm}@{}}
+\toprule
+Tool & Used for \\
+\midrule
+Claude, Anthropic & drafted \texttt{helpers.py}, \texttt{features.py}, scripts 01 to 07, \texttt{fetch\_fr\_rfs\_events.py}, \texttt{00\_proposal\_conversation.ipynb}, the Federal Register category rules, the README, and this paper; all output was reviewed and adapted by the author \\
+Overleaf and GitHub & typesetting and version control \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+\section{Additional Figures and Tables}\label{app:figs}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Sample split summary}\label{tab:a1}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{@{}p{8.5cm}r@{}}
+\toprule
+Item & Value \\
+\midrule
+weeks used (after 2011, all features available) & 820 \\
+training weeks & 574 \\
+test weeks & 246 \\
+cut-off for a large move (abs log change, training weeks) & 0.1549 \\
+large-move weeks, training & 58 \\
+large-move weeks, test & 19 \\
+share of large-move weeks, test & 0.077 \\
+training ends & 2022-01-03 \\
+test starts & 2022-01-10 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Random forest feature importance, ten largest}\label{tab:a2}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lr@{}}
+\toprule
+Feature & Importance \\
+\midrule
+Previous week's absolute D4 move & 0.232 \\
+Log of the lagged D4 price & 0.196 \\
+Lagged relative D4 trading volume & 0.121 \\
+Absolute soybean oil change & 0.119 \\
+Log of one plus weeks since the last pathway document & 0.094 \\
+Absolute diesel change & 0.079 \\
+Log of one plus weeks since the last volume document & 0.071 \\
+Log of one plus weeks since any policy document & 0.066 \\
+Any policy news, previous week & 0.010 \\
+New Year indicator & 0.007 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Events in the stock study}\label{tab:a3}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{@{}llp{5.8cm}lr@{}}
+\toprule
+Date & Kind & Event & Group & Mean reaction \\
+\midrule
+2020-01-24 & Other & Tenth Circuit ruling on SREs (RFA v.\ EPA) & Court and compliance & $-$1.59\% \\
+2022-04-07 & SRE & SRE decision batch, April 2022 & SRE decisions & $-$0.65\% \\
+2022-06-03 & SRE & SRE decision batch, June 2022 & SRE decisions & +1.04\% \\
+2023-07-14 & SRE & SRE decision batch, July 2023 & SRE decisions & $-$0.93\% \\
+2024-05-31 & Other & IRS Notice 2024-49 (45Z registration) & 45Z and tax & $-$1.02\% \\
+2025-01-10 & Other & IRS Notices 2025-10 and 2025-11 (45Z) & 45Z and tax & +4.06\% \\
+2025-03-07 & Other & Extension of the 2024 compliance deadline & Court and compliance & $-$0.46\% \\
+2025-06-13 & Other & Proposed 2026--2027 volumes & RFS volume actions & +9.37\% \\
+2025-06-18 & Other & Supreme Court ruling, EPA v.\ Calumet & Court and compliance & $-$1.65\% \\
+2025-07-04 & Other & 45Z extension, One Big Beautiful Bill Act & 45Z and tax & +2.29\% \\
+2025-08-22 & SRE & SRE decision batch, August 2025 & SRE decisions & +6.47\% \\
+2025-09-16 & Other & Supplemental proposal on SRE volumes & RFS volume actions & +3.53\% \\
+2025-11-07 & SRE & SRE decision batch, November 2025 & SRE decisions & +2.30\% \\
+2026-02-03 & Other & Proposed 45Z regulations & 45Z and tax & +7.05\% \\
+2026-03-27 & Other & Final 2026--2027 volumes & RFS volume actions & +4.86\% \\
+2026-08-03 & SRE & SRE decision batch, 3 August 2026 & SRE decisions & $-$3.82\% \\
+2026-08-31 & SRE & SRE decision batch, 31 August 2026 & SRE decisions & +3.53\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{fig2_d4_price_around_sre_decisions.png}
+\caption{D4 price change from the week before each of the seven SRE decisions, four weeks before to four weeks after. Thin lines are single batches; the two thick lines are the averages of the three denial-era batches (blue) and the four lenient-era batches (orange).}\label{fig:a1}
+\end{figure}
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{fig6_roc_curves_fixed_split.png}
+\caption{ROC curves of the four models on the 246 test weeks.}\label{fig:a2}
+\end{figure}
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{fig9_random_forest_feature_importance.png}
+\caption{Random forest feature importance in the training period.}\label{fig:a3}
+\end{figure}
+
+
+\clearpage
+
+\begin{thebibliography}{10}
+
+\bibitem{yfinance}
+Ran Aroussi.
+\newblock yfinance: Download market data from {Yahoo Finance}.
+\newblock Software, version 1.8.0, 2026. \url{https://github.com/ranaroussi/yfinance}.
+
+\bibitem{breiman2001}
+Leo Breiman.
+\newblock Random forests.
+\newblock {\em Machine Learning}, 45(1):5--32, 2001.
+
+\bibitem{brownwarner1985}
+Stephen~J. Brown and Jerold~B. Warner.
+\newblock Using daily stock returns: The case of event studies.
+\newblock {\em Journal of Financial Economics}, 14(1):3--31, 1985.
+
+\bibitem{fama1970}
+Eugene~F. Fama.
+\newblock Efficient capital markets: A review of theory and empirical work.
+\newblock {\em Journal of Finance}, 25(2):383--417, 1970.
+
+\bibitem{friedman2001}
+Jerome~H. Friedman.
+\newblock Greedy function approximation: A gradient boosting machine.
+\newblock {\em Annals of Statistics}, 29(5):1189--1232, 2001.
+
+\bibitem{good2005}
+Phillip~I. Good.
+\newblock {\em Permutation, Parametric, and Bootstrap Tests of Hypotheses}.
+\newblock Springer, 3rd edition, 2005.
+
+\bibitem{harris2020}
+Charles~R. Harris et~al.
+\newblock Array programming with {NumPy}.
+\newblock {\em Nature}, 585:357--362, 2020.
+
+\bibitem{hunter2007}
+John~D. Hunter.
+\newblock Matplotlib: A 2{D} graphics environment.
+\newblock {\em Computing in Science \& Engineering}, 9(3):90--95, 2007.
+
+\bibitem{irs45z}
+{Internal Revenue Service}.
+\newblock Notices 2024-49 and 2025-10 on the section 45{Z} clean fuel
+  production credit, 2025.
+
+\bibitem{irwin2018}
+Scott Irwin.
+\newblock Small refinery exemptions and ethanol demand destruction.
+\newblock farmdoc daily, 8:170, September 2018.
+\newblock University of Illinois at Urbana-Champaign.
+
+\bibitem{knittel2017}
+Christopher~R. Knittel, Ben~S. Meiselman, and James~H. Stock.
+\newblock The pass-through of {RIN} prices to wholesale and retail fuels under
+  the {Renewable Fuel Standard}.
+\newblock {\em Journal of the Association of Environmental and Resource
+  Economists}, 4(4):1081--1119, 2017.
+
+\bibitem{kunsch1989}
+Hans~R. K{\"u}nsch.
+\newblock The jackknife and the bootstrap for general stationary observations.
+\newblock {\em Annals of Statistics}, 17(3):1217--1241, 1989.
+
+\bibitem{lade2018}
+Gabriel~E. Lade, C.-Y.~Cynthia Lin~Lawell, and Aaron Smith.
+\newblock Designing climate policy: Lessons from the {Renewable Fuel Standard}
+  and the blend wall.
+\newblock {\em American Journal of Agricultural Economics}, 100(2):585--599,
+  2018.
+
+\bibitem{lade2018shocks}
+Gabriel~E. Lade, C.-Y.~Cynthia Lin~Lawell, and Aaron Smith.
+\newblock Policy shocks and market-based regulations: Evidence from the
+  {Renewable Fuel Standard}.
+\newblock {\em American Journal of Agricultural Economics}, 100(3):707--731,
+  2018.
+
+\bibitem{mackinlay1997}
+A.~Craig MacKinlay.
+\newblock Event studies in economics and finance.
+\newblock {\em Journal of Economic Literature}, 35(1):13--39, 1997.
+
+\bibitem{mckinney2010}
+Wes McKinney.
+\newblock Data structures for statistical computing in {Python}.
+\newblock In {\em Proceedings of the 9th Python in Science Conference}, pages
+  56--61, 2010.
+
+\bibitem{neweywest1987}
+Whitney~K. Newey and Kenneth~D. West.
+\newblock A simple, positive semi-definite, heteroskedasticity and
+  autocorrelation consistent covariance matrix.
+\newblock {\em Econometrica}, 55(3):703--708, 1987.
+
+\bibitem{fedreg}
+{Office of the Federal Register}.
+\newblock {Federal Register} {API}, documents endpoint.
+\newblock Queried 25 October 2026.
+
+\bibitem{pedregosa2011}
+Fabian Pedregosa et~al.
+\newblock Scikit-learn: Machine learning in {Python}.
+\newblock {\em Journal of Machine Learning Research}, 12:2825--2830, 2011.
+
+\bibitem{schwert1981}
+G.~William Schwert.
+\newblock Using financial data to measure effects of regulation.
+\newblock {\em Journal of Law and Economics}, 24(1):121--158, 1981.
+
+\bibitem{seabold2010}
+Skipper Seabold and Josef Perktold.
+\newblock Statsmodels: Econometric and statistical modeling with {Python}.
+\newblock In {\em Proceedings of the 9th Python in Science Conference}, pages
+  92--96, 2010.
+
+\bibitem{hollyfrontier2021}
+{Supreme Court of the United States}.
+\newblock {HollyFrontier Cheyenne Refining, LLC v. Renewable Fuels
+  Association}.
+\newblock 141 S.\ Ct.\ 2172, 2021.
+
+\bibitem{tashman2000}
+Leonard~J. Tashman.
+\newblock Out-of-sample tests of forecasting accuracy: An analysis and review.
+\newblock {\em International Journal of Forecasting}, 16(4):437--450, 2000.
+
+\bibitem{cleanairact}
+{United States Congress}.
+\newblock {Clean Air Act}, section 211(o)(9), small refinery exemption.
+\newblock 42 U.S.C. \S 7545(o)(9).
+
+\bibitem{eia_diesel}
+{U.S. Energy Information Administration}.
+\newblock {New York Harbor} ultra-low sulfur {No.}~2 diesel spot price, series
+  {EER\_EPD2DXL0\_PF4\_Y35NY\_DPG}.
+\newblock Downloaded 1 October 2026.
+
+\bibitem{epa_rin}
+{U.S. Environmental Protection Agency}.
+\newblock {RIN} trades and price information, {EPA} moderated transaction system.
+\newblock Exported 21 October 2026.
+
+\bibitem{epa_sre}
+{U.S. Environmental Protection Agency}.
+\newblock Small refinery exemptions under the {Renewable Fuel Standard} program.
+\newblock Decision pages, accessed 21 October 2026.
+
+\bibitem{virtanen2020}
+Pauli Virtanen et~al.
+\newblock {SciPy} 1.0: Fundamental algorithms for scientific computing in
+  {Python}.
+\newblock {\em Nature Methods}, 17:261--272, 2020.
+
+\bibitem{wardle2020}
+Arthur~R. Wardle and Sherzod~B. Akhundjanov.
+\newblock Industry compliance costs under the {Renewable Fuel Standard}:
+  Evidence from compliance credits.
+\newblock Working paper, Center for Growth and Opportunity, Utah State
+  University, 2020.
+
+\end{thebibliography}
+\end{document}
