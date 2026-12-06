@@ -10,7 +10,7 @@ Designs:  (1) fixed split, oldest 70% train / newest 30% test; (2) rolling origi
 Writes: tables/classification_fixed_split.csv, classification_rolling_origin.csv, classification_policy_gain.csv,
         classification_importance.csv, classification_split_summary.csv, classification_roc_fixed_split.csv
 
-Origin: drafted with Claude (Anthropic) from the first-look notebook; reviewed by the author.
+Origin: drafted with Claude (Anthropic) from the first-look notebook; reviewed by the author
 """
 import numpy as np
 import pandas as pd
@@ -22,7 +22,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.utils.class_weight import compute_sample_weight
 from features import SEED, POLICY_FLAGS, POLICY_RECENCY, block_ci, load_panel, market_features
-from helpers import ROOT
+from code.helpers import ROOT
 
 TABLES = ROOT / "tables"
 TABLES.mkdir(exist_ok=True)
