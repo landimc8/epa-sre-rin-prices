@@ -153,6 +153,8 @@ Two decisions taken after the spot-check:
 
 Claude (Anthropic) was used to draft `helpers.py`, `features.py`, `01_get_data.py`, `fetch_fr_rfs_events.py`, scripts 02 to 07, the Federal Register category rules, `00_proposal_conversation.ipynb`, this README and the first draft of the paper; I reviewed and adapted all of it and ran the scripts.
 
+Claude (Anthropic) also drafted the slides and speaker notes for the video recording; I reviewed and adapted them.
+
 ## Author
 
 Zildete Landim Crausaz, MSc in Finance, HEC Lausanne, Fall 2026. [LinkedIn](https://www.linkedin.com/in/zildete-landim-crausaz)
