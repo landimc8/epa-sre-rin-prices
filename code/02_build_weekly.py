@@ -6,11 +6,11 @@ Reads:  data/raw/ epa_rin_prices.csv, rin_volumes.csv, diesel.xls, soy_oil_daily
 Output: data/processed/weekly_panel.csv
 
 Origin: drafted with Claude (Anthropic) and revised after the TA's feedback (weekly panel from 2010, policy
-events from the Federal Register, log changes); reviewed by the author.
+events from the Federal Register, log changes); reviewed by the author
 """
 import numpy as np
 import pandas as pd
-from helpers import (RAW, PROCESSED, load_epa_rin, load_rin_volumes, load_control, grant_rate,
+from code.helpers import (RAW, PROCESSED, load_epa_rin, load_rin_volumes, load_control, grant_rate,
                      week_of, missing_report)
 
 PROCESSED.mkdir(parents=True, exist_ok=True)
