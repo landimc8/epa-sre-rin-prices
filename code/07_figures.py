@@ -11,7 +11,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 from features import load_panel
-from code.helpers import ROOT, RAW
+from helpers import ROOT, RAW
 
 FIG, TAB = ROOT / "figures", ROOT / "tables"
 FIG.mkdir(exist_ok=True)

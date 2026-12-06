@@ -12,7 +12,7 @@ after the announcement, which is too late for a stock-return study.
 Origin: drafted with Claude (Anthropic); reviewed by the author
 """
 import pandas as pd
-from code.helpers import PROCESSED, load_events, load_stocks, load_market, event_reactions, event_level_summary
+from helpers import PROCESSED, load_events, load_stocks, load_market, event_reactions, event_level_summary
 
 WINDOW = (0, 1)   # announcement day and the next trading day
 

@@ -15,7 +15,7 @@ import itertools
 import numpy as np
 import pandas as pd
 from scipy import stats
-from code.helpers import PROCESSED, RAW, ROOT
+from helpers import PROCESSED, RAW, ROOT
 
 TABLES = ROOT / "tables"
 TABLES.mkdir(exist_ok=True)

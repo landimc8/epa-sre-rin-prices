@@ -22,7 +22,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.utils.class_weight import compute_sample_weight
 from features import SEED, POLICY_FLAGS, POLICY_RECENCY, block_ci, load_panel, market_features
-from code.helpers import ROOT
+from helpers import ROOT
 
 TABLES = ROOT / "tables"
 TABLES.mkdir(exist_ok=True)

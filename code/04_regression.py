@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
 from features import load_panel, POLICY_FLAGS, D6_START, market_features
-from code.helpers import ROOT
+from helpers import ROOT
 
 TABLES = ROOT / "tables"
 TABLES.mkdir(exist_ok=True)

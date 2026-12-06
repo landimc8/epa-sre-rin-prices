@@ -8,7 +8,7 @@ Origin: drafted with Claude (Anthropic) from the first-look notebook (00_proposa
 """
 import numpy as np
 import pandas as pd
-from code.helpers import PROCESSED, RAW
+from helpers import PROCESSED, RAW
 
 SEED = 0
 D6_START = "2013-01-01"     # D6 trades at $0.01 to $0.03 before late 2012, so its log changes are not meaningful
