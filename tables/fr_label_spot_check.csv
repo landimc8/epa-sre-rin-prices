@@ -1,0 +1,48 @@
+n,category_assigned,publication_date,type,title,verdict,comment,document_number
+1,volumes,2016-05-31,proposed_rule,Renewable Fuel Standard Program: Standards for 2017 and Biomass-Based Diesel Volume for 2018,correct,,2016-12369
+2,volumes,2022-12-13,notice,Public Hearing for RFS Standards for 2023-2025 and Other Changes,correct (procedural),"hearing notice for the volume rule: right topic but procedural, not new information",2022-26943
+3,volumes,2015-06-10,proposed_rule,"Renewable Fuel Standard Program: Standards for 2014, 2015, and 2016 and Biomass-Based Diesel Volume for 2017",correct,,2015-13956
+4,volumes,2021-12-10,proposed_rule,Public Hearing for RFS Annual Rules,correct (procedural),hearing notice: procedural,2021-26821
+5,volumes,2016-05-25,proposed_rule,Public Hearing for Standards for 2017 and Biomass-Based Diesel Volume for 2018 Under the Renewable Fuel Standard Program,correct (procedural),hearing notice: procedural,2016-12358
+6,volumes,2025-06-17,proposed_rule,"Renewable Fuel Standard (RFS) Program: Standards for 2026 and 2027, Partial Waiver of 2025 Cellulosic Biofuel Volume Requirement, and Other Changes",correct,,2025-11128
+7,pathway,2011-03-15,notice,Notice of Receipt of Petition From the Government of Canada for Application of the Renewable Fuel Standard Aggregate Compliance Approach,questionable,"aggregate compliance approach petition is about compliance, not a fuel pathway",2011-6033
+8,pathway,2012-04-02,notice,Notice of Data Availability Concerning Renewable Fuels Produced from Palm Oil Under the RFS Program; Extension of Comment Period,correct,,2012-7895
+9,pathway,2010-09-28,final_rule,Supplemental Determination for Renewable Fuels Produced Under the Final RFS2 Program From Canola Oil,correct,,2010-24310
+10,pathway,2012-01-05,final_rule,Regulation of Fuels and Fuel Additives: Identification of Additional Qualifying Renewable Fuel Pathways Under the Renewable Fuel Standard Program,correct,,2011-31580
+11,pathway,2014-07-18,final_rule,"Regulation of Fuels and Fuel Additives: RFS Pathways II, and Technical Amendments to the RFS Standards and E15 Misfueling Mitigation Requirements",correct,,2014-16413
+12,pathway,2013-07-23,proposed_rule,Notice of Data Availability Concerning Renewable Fuels Produced From Barley Under the RFS Program,correct,,2013-16928
+13,program_rule,2010-05-10,final_rule,Regulation of Fuels and Fuel Additives: Modifications to Renewable Fuel Standard Program,correct,,2010-10851
+14,program_rule,2011-03-22,final_rule,Denial of Petitions for Reconsideration of Regulation of Fuels and Fuel Additives: Changes to Renewable Fuel Standard Program,correct,,2011-6561
+15,program_rule,2013-10-22,final_rule,Regulation of Fuels and Fuel Additives: Modifications to Renewable Fuel Standard Program,correct,,2013-24280
+16,program_rule,2016-11-10,proposed_rule,Public Hearing for the Renewables Enhancement and Growth Support Rule,correct (procedural),hearing notice: procedural,2016-26965
+17,program_rule,2010-05-10,proposed_rule,Regulation of Fuels and Fuel Additives: Modifications to Renewable Fuel Standard Program,correct,,2010-10854
+18,program_rule,2020-05-14,proposed_rule,Fuels Regulatory Streamlining,questionable,general fuels streamlining rule; not clearly an RFS action,2020-09337
+19,sre,2025-08-27,notice,Notice of August 2025 Decisions on Petitions for Small Refinery Exemptions Under the Renewable Fuel Standard Program,correct,,2025-16390
+20,sre,2026-08-05,notice,"Notice of August 3, 2026 Decisions on Petitions for Small Refinery Exemptions Under the Renewable Fuel Standard Program",correct,,2026-15905
+21,sre,2022-04-25,notice,Notice of April 2022 Alternative Compliance Demonstration Approach for Certain Small Refineries Under the Renewable Fuel Standard Program,correct,,2022-08687
+22,sre,2022-06-13,proposed_rule,Renewable Fuel Standard (RFS) Program: Alternative RIN Retirement Schedule for Small Refineries,correct,,2022-12375
+23,sre,2021-12-14,proposed_rule,Notice of Opportunity To Comment on Proposed Denial of Petitions for Small Refinery Exemptions,correct,,2021-26983
+24,sre,2022-04-25,notice,April 2022 Denial of Petitions for Small Refinery Exemptions Under the Renewable Fuel Standard Program,correct,,2022-08686
+25,waiver,2024-12-12,proposed_rule,Renewable Fuel Standard (RFS) Program: Partial Waiver of 2024 Cellulosic Biofuel Volume Requirement and Extension of 2024 Compliance Deadline,correct,,2024-28978
+26,waiver,2015-04-03,proposed_rule,Regulation of Fuels and Fuel Additives: Cellulosic Waiver Credit Price and Minor Amendments to Renewable Fuel Standard Regulations,correct,,2015-07478
+27,waiver,2012-08-30,notice,Request for Comment on Letters Seeking a Waiver of the Renewable Fuel Standard,correct,,C1-2012-21066
+28,waiver,2012-11-27,notice,Notice of Decision Regarding Requests for a Waiver of the Renewable Fuel Standard,correct,,2012-28586
+29,waiver,2012-09-18,notice,Request for Comment on Letters Seeking a Waiver of the Renewable Fuel Standard; Extension of Comment Period,correct,,2012-22969
+30,waiver,2025-07-07,final_rule,Renewable Fuel Standard (RFS) Program: Partial Waiver of the 2024 Cellulosic Biofuel Volume Requirement,correct,,2025-11153
+31,litigation,2015-09-14,notice,"Proposed Consent Decree, Clean Air Act Citizen Suit",correct,abstract read: settlement of Sinclair's challenge to EPA's denial of small refinery exemption extensions under the RFS,2015-23061
+32,litigation,2022-03-16,notice,"Proposed Settlement Agreement, Clean Air Act Citizen Suit",correct,abstract read: settlement on an RFS quality assurance plan auditor determination (Genscape v. EPA),2022-05486
+33,litigation,2021-01-04,notice,"Proposed Consent Decree, Clean Air Act Citizen Suit",correct,abstract read: consent decree on a small refinery hardship exemption petition under the RFS (United Refining v. Wheeler),2020-29078
+34,litigation,2019-02-22,notice,"Proposed Partial Consent Decree, Clean Air Act Citizen Suit",correct,abstract read: consent decree on EPA's RFS anti-backsliding study (Sierra Club v. Pruitt),2019-03108
+35,litigation,2023-04-17,notice,"Proposed Settlement Agreement, Clean Air Act Citizen Suit",correct,abstract read: settlement on Endangered Species Act consultation for the RFS annual and set rules (CBD v. EPA),2023-08070
+36,compliance_deadline,2021-11-26,proposed_rule,Renewable Fuel Standard (RFS) Program: Extension of Compliance and Attest Engagement Reporting Deadlines,correct (relabelled),deadline extension was labelled admin; now its own category (see README),2021-25444
+37,admin,2017-12-12,proposed_rule,Periodic Reviews of the Renewable Fuel Standard Program,correct,statutory program review: admin is reasonable (not market news),2017-26422
+38,admin,2023-08-21,notice,Public Meeting of the Science Advisory Board,correct,,2023-17384
+39,admin,2016-06-08,notice,Access by EPA Contractors to Information Claimed as Confidential Business Information (CBI) Submitted Under Title II of the Clean Air Act and Related Regulations,correct,,2016-13580
+40,compliance_deadline,2014-08-08,proposed_rule,Regulation of Fuels and Fuel Additives: Extension of Compliance and Attest Engagement Reporting Deadlines for 2013 Renewable Fuel Standards,correct (relabelled),deadline extension was labelled admin; now its own category (see README),2014-18569
+41,admin,2023-07-27,notice,Notice of Transfer of Data Potentially Claimed as Confidential Business Information Under the Clean Air Act to the United States Energy Information Administration,correct,,2023-15962
+42,off_topic,2015-07-13,proposed_rule,Greenhouse Gas Emissions and Fuel Efficiency Standards for Medium- and Heavy-Duty Engines and Vehicles-Phase 2,correct,,2015-15500
+43,off_topic,2015-02-19,final_rule,"Amendments Related to: Tier 3 Motor Vehicle Emission and Fuel Standards, Nonroad Engine and Equipment Programs, and MARPOL Annex VI Implementation",correct,,2015-02846
+44,off_topic,2012-12-26,final_rule,Regulation of Fuels and Fuel Additives: Modifications to the Transmix Provisions Under the Diesel Sulfur Program,correct,,2012-30960
+45,off_topic,2015-08-27,proposed_rule,Emission Guidelines and Compliance Times for Municipal Solid Waste Landfills,correct,,2015-20899
+46,off_topic,2010-09-23,proposed_rule,Revisions and Additions to Motor Vehicle Fuel Economy Label,correct,,2010-22321
+47,off_topic,2012-07-27,notice,"Forms and Procedures for Submitting Compliance Reports: Requirements Pertaining to Reformulated Gasoline, Anti-dumping, Gasoline Sulfur, Renewable Fuel Standard Requirements, etc. and Greenhouse Gas Reporting Requirements Related to Coal-Based Liquid Fuels and Petroleum Products",correct,,2012-18377
