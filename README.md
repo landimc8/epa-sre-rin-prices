@@ -8,7 +8,7 @@ Video walkthrough (about 15 minutes): [PASTE LINK HERE]
 
 ## How to run
 
-Install the packages with `pip install -r requirements.txt`. Nothing beyond a normal laptop is needed, except internet access for steps 0 and 1 (downloads). Run on a MacBook (macOS); steps 2 to 7 take about one minute. Tested on Python 3.14 (macOS) with the pinned versions in `requirements.txt`. From the `code/` folder, in this order:
+Install the packages with `pip install -r requirements.txt`. Nothing beyond a normal laptop is needed, except internet access for steps 0 and 1 (downloads). Runs on a normal laptop and on the course Nuvolos workspace (1 vCPU, 4 GB): steps 2 to 7 take about one minute on both. Tested on Python 3.14 (macOS) and Python 3.12 (Nuvolos, Linux) with the pinned versions in `requirements.txt`. From the `code/` folder, in this order:
 
 | step | script | what it does | needs internet |
 |---|---|---|---|
@@ -22,7 +22,7 @@ Install the packages with `pip install -r requirements.txt`. Nothing beyond a no
 | 7 | `07_figures.py` | the nine figures in `figures/` | no |
 
 `features.py` holds the feature construction shared by 4 to 7, and `helpers.py` the loaders. Steps 2 to 7 need only the files in `data/raw/`
-(after step 1 has created the three Yahoo files) and rebuild every table and figure in about a minute. Results were regenerated on a MacBook with Python 3.14. Logistic regression, decision tree, regressions and stock tests reproduce exactly; random forest and gradient boosting can differ in the third decimal.
+(after step 1 has created the three Yahoo files) and rebuild every table and figure in about a minute. Results were regenerated on a MacBook with Python 3.14. Logistic regression, decision tree, regressions and stock tests reproduce exactly; random forest and gradient boosting can differ in the third decimal. On the Nuvolos Linux workspace the AUCs of these two models differ by up to about 0.004 from the macOS run, and no conclusion changes. 
 `00_proposal_conversation.ipynb` is the first look used for the proposal conversation; its numbers are superseded by `tables/`.
 
 ## Folders
