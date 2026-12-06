@@ -1,4 +1,4 @@
-# Tested on Python 3.12.3 and 3.14.6 (same results on both). Install with: pip install -r requirements.txt
+# Tested on Python 3.14 (macOS) and 3.12 (Nuvolos, Linux). Install with: pip install -r requirements.txt
 pandas==3.0.6
 numpy==2.5.4
 scipy==1.18.1
