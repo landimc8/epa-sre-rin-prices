@@ -15,6 +15,7 @@ D6_START = "2013-01-01"     # D6 trades at $0.01 to $0.03 before late 2012, so i
 
 POLICY_FLAGS = ["ev_volumes", "ev_pathway", "ev_other_reg", "ev_any_lag1"]
 POLICY_RECENCY = ["log_wks_volumes", "log_wks_pathway", "log_wks_any"]
+LEAD_FLAGS = ["ev_fr_lead1"]   # robustness only: Federal Register event published NEXT week; not a forecasting feature
 
 
 def load_panel():
@@ -31,6 +32,11 @@ def add_features(df):
     df["ev_other_reg"] = (other | (df["decision_week"] == 1) | (df["other_event_week"] == 1)).astype(int)
     df["ev_any"] = df[["ev_volumes", "ev_pathway", "ev_other_reg"]].max(axis=1)
     df["ev_any_lag1"] = df["ev_any"].shift(1).fillna(0).astype(int)   # news late in a week shows up in the next week's price
+    # Federal Register documents are dated by publication day, which can be later than EPA's own announcement,
+    # so the price may have moved the week before. Flag the week before a publication (robustness check only).
+    fr_other = df[["fr_n_program_rule", "fr_n_sre", "fr_n_waiver", "fr_n_litigation", "fr_n_compliance_deadline"]].sum(axis=1) > 0
+    df["ev_fr_any"] = ((df["ev_volumes"] == 1) | (df["ev_pathway"] == 1) | fr_other).astype(int)
+    df["ev_fr_lead1"] = df["ev_fr_any"].shift(-1).fillna(0).astype(int)
     for k in ["volumes", "pathway", "any"]:
         df[f"log_wks_{k}"] = np.log1p(df[f"fr_wks_since_{k}"].clip(upper=26))
     # market controls (lagged where they would otherwise use information from the same week)

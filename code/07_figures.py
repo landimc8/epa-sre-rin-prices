@@ -1,6 +1,6 @@
 """
-Stage 7: the figures for the report, written to figures/ as PNG (300 dpi). Every number comes from the tables written by scripts 04 to 06,
-or from the weekly panel, so re-running 02 to 06 and then this script rebuilds all figures.
+Stage 7: the figures for the report, written to figures/ as PNG (300 dpi). Every number comes from the tables written by scripts 04 and 05,
+or from the weekly panel, so re-running 02, 04 and 05 and then this script rebuilds all figures.
 
 Origin: drafted with Claude (Anthropic); reviewed by the author.
 """
@@ -126,48 +126,24 @@ for ax, m in zip(axs, models):
 axs[0].set_ylabel("True positive rate"); axs[0].legend(frameon=False, fontsize=7, loc="lower right")
 save(fig, "fig6_roc_curves_fixed_split.png")
 
-# ---- Fig 7: stock reactions by event group
-ev = pd.read_csv(TAB / "stock_events.csv", parse_dates=["event_date"]); bg = pd.read_csv(TAB / "stock_tests_by_group.csv")
-order = ["SRE decisions", "RFS volume actions", "45Z / tax", "Court and compliance"]
-fig, ax = plt.subplots(figsize=(7.5, 4))
-for i, g in enumerate(order):
-    s = ev[ev["group"] == g]; r = bg[bg["group"] == g].iloc[0]
-    ax.scatter(s["mean_car"] * 100, np.full(len(s), i) + np.linspace(-0.12, 0.12, len(s)), color=GREY, s=28, zorder=3)
-    ax.errorbar(r["mean_car"] * 100, i, xerr=[[(r["mean_car"] - r["ci_lo"]) * 100], [(r["ci_hi"] - r["mean_car"]) * 100]], fmt="D", color=BLUE, capsize=4, zorder=4,
-                label="Group mean, 95% interval" if i == 0 else None)
-ax.set_yticks(range(len(order))); ax.set_yticklabels([f"{g} (n = {int(bg[bg.group == g].events.iloc[0])})" for g in order]); ax.invert_yaxis()
-ax.axvline(0, color="black", lw=0.8); ax.set_xlabel("Average market-adjusted stock return over the announcement day and the next day (%)")
-ax.set_title("Refiner and biofuel stocks around policy news: each event counted once")
-ax.scatter([], [], color=GREY, s=28, label="One event (average of 18 stocks)"); ax.legend(frameon=False, fontsize=8, loc="lower right")
-save(fig, "fig7_stock_reaction_by_event_group.png")
-
-# ---- Fig 8: grant rate versus reaction
-b = pd.read_csv(TAB / "sre_batches_descriptive.csv"); sr = pd.read_csv(TAB / "stock_events.csv"); sr = sr[sr["group"] == "SRE decisions"]
+# ---- Fig 7: grant rate versus price reaction
+b = pd.read_csv(TAB / "sre_batches_descriptive.csv")
 rnd = pd.read_csv(TAB / "reg_sre_randomisation.csv").set_index("series")
-fig, axs = plt.subplots(1, 2, figsize=(10, 4))
-ax = axs[0]
+fig, ax = plt.subplots(figsize=(6, 4.2))
 for _, r in b.iterrows():
     col = BLUE if r["era"] == "denial" else ORANGE
     ax.scatter(r["grant_rate"], r["d4_chg_week0"] * 100, color=col, s=45, zorder=3); ax.annotate(short[r["batch"]], (r["grant_rate"], r["d4_chg_week0"] * 100), fontsize=7, xytext=(4, -10) if r["batch"] == "denial_jul2023" else (4, 4), textcoords="offset points")
-# Panel (a) shows the week-0 change, which is the series the randomisation test uses (reg_sre_randomisation.csv), so the
+# The plot shows the week-0 change, which is the series the randomisation test uses (reg_sre_randomisation.csv), so the
 # data, the dashed plain fit and the printed numbers all refer to the same quantity.
 c = np.polyfit(b["grant_rate"], b["d4_chg_week0"] * 100, 1); xs = np.linspace(0, 0.8, 20); ax.plot(xs, np.polyval(c, xs), color="black", ls="--", lw=1)
 ax.axhline(0, color="black", lw=0.6); ax.set_xlabel("Grant rate of the batch"); ax.set_ylabel("D4 change in the decision week (%)")
-ax.set_title("(a) D4 price reaction"); ax.text(0.30, 0.97, f"dashed: plain fit ({c[0]:+.1f}% per unit)\nregression coefficient with controls {rnd.loc['D4', 'grant_rate_coef']:+.3f}\nrandomization p = {rnd.loc['D4', 'p_randomisation']:.2f}\n(7 batches: description only)", transform=ax.transAxes, fontsize=7, ha="left", va="top")
-ax = axs[1]
-for _, r in sr.iterrows():
-    col = BLUE if r["era"] == "denial" else ORANGE
-    ax.scatter(r["grant_rate"], r["mean_car"] * 100, color=col, s=45, zorder=3); ax.annotate(short[r["label"]], (r["grant_rate"], r["mean_car"] * 100), fontsize=7, xytext=(4, -10) if r["label"] == "denial_jul2023" else (4, 4), textcoords="offset points")
-st = pd.read_csv(TAB / "stock_sre_grant_rate.csv").iloc[0]
-c = np.polyfit(sr["grant_rate"], sr["mean_car"] * 100, 1); ax.plot(xs, np.polyval(c, xs), color="black", ls="--", lw=1)
-ax.axhline(0, color="black", lw=0.6); ax.set_xlabel("Grant rate of the batch"); ax.set_ylabel("Average stock return, 2 days (%)")
-ax.set_title("(b) Refiner and biofuel stocks"); ax.text(0.02, 0.03, f"permutation p = {st['p_permutation']:.2f}", transform=ax.transAxes, fontsize=7.5)
+ax.set_title("Does the D4 reaction follow the batch's grant rate?")
+ax.text(0.30, 0.97, f"dashed: plain fit ({c[0]:+.1f}% per unit)\nregression coefficient with controls {rnd.loc['D4', 'grant_rate_coef']:+.3f}\nrandomization p = {rnd.loc['D4', 'p_randomisation']:.2f}\n(7 batches: description only)", transform=ax.transAxes, fontsize=7, ha="left", va="top")
 from matplotlib.lines import Line2D
-axs[0].legend(handles=[Line2D([], [], marker="o", color="w", markerfacecolor=BLUE, label="Denial era"), Line2D([], [], marker="o", color="w", markerfacecolor=ORANGE, label="Lenient era")], frameon=False, fontsize=8, loc="lower left", bbox_to_anchor=(0.0, 0.05))
-fig.suptitle("Does the reaction follow the batch's grant rate?", fontweight="bold", y=1.02)
-save(fig, "fig8_grant_rate_vs_price_and_stock_reaction.png")
+ax.legend(handles=[Line2D([], [], marker="o", color="w", markerfacecolor=BLUE, label="Denial era"), Line2D([], [], marker="o", color="w", markerfacecolor=ORANGE, label="Lenient era")], frameon=False, fontsize=8, loc="lower left", bbox_to_anchor=(0.0, 0.05))
+save(fig, "fig7_grant_rate_vs_price.png")
 
-# ---- Fig 9 (appendix): random forest importance
+# ---- Fig 8 (appendix): random forest importance
 imp = pd.read_csv(TAB / "classification_importance.csv").sort_values("importance")
 names = {"d4_abs_prev": "Last week's D4 move (size)", "log_d4_lag": "D4 price level (log)", "d4_volume_rel_lag1": "Trading volume vs usual (last week)",
          "soy_abs": "Soybean oil move (size)", "diesel_abs": "Diesel move (size)", "year_start": "New Year week", "ev_volumes": "Volume-rule week",
@@ -177,4 +153,4 @@ fig, ax = plt.subplots(figsize=(7, 4.2))
 ax.barh([names[f] for f in imp["feature"]], imp["importance"], color=[BLUE if f in names and not f.startswith(("ev_", "log_wks")) else ORANGE for f in imp["feature"]])
 ax.set_xlabel("Random forest importance (training period)"); ax.set_title("What the random forest relies on")
 ax.legend(handles=[Patch(color=BLUE, label="Market feature"), Patch(color=ORANGE, label="Policy feature")], frameon=False, fontsize=8, loc="lower right")
-save(fig, "fig9_random_forest_feature_importance.png")
+save(fig, "fig8_random_forest_feature_importance.png")

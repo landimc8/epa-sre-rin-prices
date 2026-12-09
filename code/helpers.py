@@ -8,7 +8,6 @@ Declare this in the paper appendix (Requirements 5 and 6.6).
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from scipy import stats
 
 # Relative paths, so the repository runs on any machine
 ROOT = Path(__file__).resolve().parents[1]
@@ -190,57 +189,6 @@ def load_events():
         label = o["event_id"] if "event_id" in o else o["event_type"]
         ev.append(pd.DataFrame({"date": o["announce_date"], "kind": "other", "label": label, "grant_rate": np.nan}))
     return pd.concat(ev, ignore_index=True).sort_values("date").reset_index(drop=True)
-
-
-def load_stocks(path=RAW / "stocks_daily.csv"):
-    """Daily adjusted close, one column per ticker (written by 01_get_data.py), indexed by date."""
-    return pd.read_csv(path, index_col="date", parse_dates=True).sort_index()
-
-
-def load_market(path=RAW / "market_daily.csv"):
-    """Daily close of the market index (written by 01_get_data.py) as a Series indexed by date."""
-    df = pd.read_csv(path, parse_dates=["date"]).dropna(subset=["Close"]).sort_values("date")
-    return df.set_index("date")["Close"]
-
-
-def event_reactions(px, market, event_dates, window=(0, 1)):
-    """Market-adjusted reaction of each stock around each event date.
-
-    For every event date and every stock: the sum of daily log returns minus the market's daily log return,
-    from trading day window[0] to window[1], where day 0 is the first trading day on or after the event date
-    (window (0, 1) covers the announcement day and the next day, so an announcement after the close is included).
-    Returns a long table: event_date, firm, car. Reactions with a missing day are dropped.
-    """
-    ret = np.log(px).diff()
-    ex = ret.sub(np.log(market.reindex(px.index)).diff(), axis=0)
-    idx, rows = ex.index, []
-    for d in pd.to_datetime(pd.Series(list(event_dates))).drop_duplicates():
-        pos = idx.searchsorted(d)
-        if pos + window[0] < 1 or pos + window[1] >= len(idx):
-            continue
-        sl = ex.iloc[pos + window[0]: pos + window[1] + 1]
-        car = sl.sum(min_count=len(sl))
-        rows += [{"event_date": d, "firm": f, "car": v} for f, v in car.items()]
-    return pd.DataFrame(rows, columns=["event_date", "firm", "car"]).dropna()
-
-
-def event_level_summary(reactions):
-    """Stock reactions summarised by EVENT, because firms react to the same news on the same day.
-
-    `reactions` is the table written by 03_stock_reactions.py (columns event_date, kind, car, ...).
-    Step 1: average the reaction over firms, so each event counts once.
-    Step 2: for each kind of event, the mean over events, the spread, and a t-test of "mean = 0" with
-    (number of events - 1) degrees of freedom. Returns (one row per event, one row per kind).
-    """
-    ev = (reactions.groupby(["event_date", "kind", "label"], as_index=False)
-                   .agg(mean_car=("car", "mean"), firms=("car", "count")))
-    rows = []
-    for kind, g in ev.groupby("kind"):
-        n, m, s = len(g), g["mean_car"].mean(), g["mean_car"].std(ddof=1)
-        t = m / (s / np.sqrt(n)) if n > 1 and s > 0 else np.nan
-        p = 2 * stats.t.sf(abs(t), n - 1) if n > 1 and np.isfinite(t) else np.nan
-        rows.append({"kind": kind, "events": n, "mean_car": m, "sd_across_events": s, "t": t, "p_value": p})
-    return ev, pd.DataFrame(rows)
 
 
 def missing_report(df):

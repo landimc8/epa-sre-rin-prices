@@ -3,6 +3,7 @@ Stage 4: weekly regressions of D4 and D6 price changes on policy events and on S
 
 Reads:  data/processed/weekly_panel.csv (through features.py)
 Writes: tables/reg_policy_size_of_moves.csv    size of the weekly move (absolute log change) on event flags, D4 and D6
+        tables/reg_policy_size_with_lead.csv   same, plus a flag for the week before a Federal Register publication (robustness)
         tables/reg_sre_decision_weeks.csv      signed weekly change on decision week, grant rate and era, D4 and D6
         tables/reg_sre_randomisation.csv       permutation test of the grant-rate coefficient over the 7 decisions
         tables/sre_batches_descriptive.csv     the 7 SRE batches: era, grant rate, D4 and D6 move around the decision
@@ -15,7 +16,7 @@ import itertools
 import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
-from features import load_panel, POLICY_FLAGS, D6_START, market_features
+from features import load_panel, POLICY_FLAGS, LEAD_FLAGS, D6_START, market_features
 from helpers import ROOT
 
 TABLES = ROOT / "tables"
@@ -47,6 +48,20 @@ for name, s in SERIES.items():
     rows.append(tidy(f"{name}: size of weekly move", res, POLICY_FLAGS + controls))
 a = pd.concat(rows)
 a.to_csv(TABLES / "reg_policy_size_of_moves.csv", index=False)
+
+# ---- A2. Robustness (Anna's comment 2): same regression, plus a flag for the week BEFORE a Federal Register publication,
+#          in case the price moved before the publication date. Not a forecast: next week's publication is not known in advance.
+rows = []
+for name, s in SERIES.items():
+    k = s["key"]
+    controls = ["diesel_abs", "soy_abs", f"{k}_abs_prev", f"{k}_volume_rel_lag1", "year_start"]
+    flags = POLICY_FLAGS + LEAD_FLAGS
+    d = sample(k, s["start"]).dropna(subset=[f"{k}_abs_logret"] + controls + flags)
+    res = smf.ols(f"{k}_abs_logret ~ " + " + ".join(controls + flags) + " + C(year)", data=d).fit(
+        cov_type="HAC", cov_kwds={"maxlags": 4})
+    rows.append(tidy(f"{name}: size of weekly move + week before", res, flags + controls))
+a2 = pd.concat(rows)
+a2.to_csv(TABLES / "reg_policy_size_with_lead.csv", index=False)
 
 # ---- B. Direction of the move around SRE decisions: decision week, grant rate (0 outside decision weeks) and era
 rows = []
@@ -110,6 +125,8 @@ pd.DataFrame(batches).to_csv(TABLES / "sre_batches_descriptive.csv", index=False
 
 print("A. size of weekly move (HAC):")
 print(a[a.term.isin(POLICY_FLAGS)][["model", "term", "coef", "se", "p", "n"]].round(4).to_string(index=False))
+print("\nA2. size of weekly move, with the week-before flag (HAC):")
+print(a2[a2.term.isin(POLICY_FLAGS + LEAD_FLAGS)][["model", "term", "coef", "se", "p", "n"]].round(4).to_string(index=False))
 print("\nB. SRE decision weeks (HAC):")
 print(b[b.term.isin(["decision_week", "decision_next_week", "grant_rate", "post_aug2025"])][["model", "term", "coef", "se", "p", "n"]].round(4).to_string(index=False))
 print("\nC. randomisation:"); print(pd.DataFrame(rows).round(4).to_string(index=False))
